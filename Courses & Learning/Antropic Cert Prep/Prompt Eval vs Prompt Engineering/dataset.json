@@ -1,0 +1,47 @@
+[
+  {
+    "prompt_inputs": {
+      "height": "175",
+      "weight": "68",
+      "goal": "Marathon runner preparing for race, needs high carbohydrate intake with morning training session at 6 AM",
+      "restrictions": "No dairy products"
+    },
+    "solution_criteria": [
+      "Includes pre-training, post-training, and remaining meals for a complete day",
+      "Emphasizes high carbohydrate foods throughout the day",
+      "Contains no dairy products"
+    ],
+    "task_description": "Write a compact, concise 1 day meal plan for a single athlete",
+    "scenario": "Testing with a marathon runner who needs high carbohydrate intake and has a morning training session"
+  },
+  {
+    "prompt_inputs": {
+      "height": "178",
+      "weight": "92",
+      "goal": "Powerlifting cutting phase - maintain strength while losing fat, targeting high protein (200g+) and low carbohydrate (<100g) intake",
+      "restrictions": "No dairy products"
+    },
+    "solution_criteria": [
+      "Provides a complete 1-day meal plan with specific meals",
+      "Achieves high protein (\u2265180g) and low carbohydrate (\u2264120g) macros appropriate for cutting",
+      "Excludes all dairy products"
+    ],
+    "task_description": "Write a compact, concise 1 day meal plan for a single athlete",
+    "scenario": "Testing with a powerlifter in a cutting phase who requires high protein, low carbohydrate macros"
+  },
+  {
+    "prompt_inputs": {
+      "height": "183",
+      "weight": "76",
+      "goal": "Maintain performance during competitive swimming season with 2 training sessions daily",
+      "restrictions": "Dairy allergy"
+    },
+    "solution_criteria": [
+      "Provides meals for breakfast, lunch, dinner, and snacks totaling 1 day",
+      "Excludes all dairy products",
+      "Includes timing appropriate for multiple training sessions"
+    ],
+    "task_description": "Write a compact, concise 1 day meal plan for a single athlete",
+    "scenario": "Testing with a competitive swimmer with multiple training sessions throughout the day and dairy allergy"
+  }
+]

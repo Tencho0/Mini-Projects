@@ -1,0 +1,497 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Prompt Evaluation Report</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                line-height: 1.6;
+                margin: 0;
+                padding: 20px;
+                color: #333;
+            }
+            .header {
+                background-color: #f0f0f0;
+                padding: 20px;
+                border-radius: 5px;
+                margin-bottom: 20px;
+            }
+            .summary-stats {
+                display: flex;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .stat-box {
+                background-color: #fff;
+                border-radius: 5px;
+                padding: 15px;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+                flex-basis: 30%;
+                min-width: 200px;
+            }
+            .stat-value {
+                font-size: 24px;
+                font-weight: bold;
+                margin-top: 5px;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+            th {
+                background-color: #4a4a4a;
+                color: white;
+                text-align: left;
+                padding: 12px;
+            }
+            td {
+                padding: 10px;
+                border-bottom: 1px solid #ddd;
+                vertical-align: top;
+            }
+            tr:nth-child(even) {
+                background-color: #f9f9f9;
+            }
+            .output-cell {
+                white-space: pre-wrap;
+            }
+            .score {
+                font-weight: bold;
+                padding: 5px 10px;
+                border-radius: 3px;
+                display: inline-block;
+            }
+            .score-high {
+                background-color: #c8e6c9;
+                color: #2e7d32;
+            }
+            .score-medium {
+                background-color: #fff9c4;
+                color: #f57f17;
+            }
+            .score-low {
+                background-color: #ffcdd2;
+                color: #c62828;
+            }
+            .output {
+                overflow: auto;
+                white-space: pre-wrap;
+            }
+
+            .output pre {
+                background-color: #f5f5f5;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                padding: 10px;
+                margin: 0;
+                font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+                font-size: 14px;
+                line-height: 1.4;
+                color: #333;
+                box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+                overflow-x: auto;
+                white-space: pre-wrap; 
+                word-wrap: break-word; 
+            }
+
+            td {
+                width: 20%;
+            }
+            .score-col {
+                width: 80px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h1>Prompt Evaluation Report</h1>
+            <div class="summary-stats">
+                <div class="stat-box">
+                    <div>Total Test Cases</div>
+                    <div class="stat-value">3</div>
+                </div>
+                <div class="stat-box">
+                    <div>Average Score</div>
+                    <div class="stat-value">8.0 / 10</div>
+                </div>
+                <div class="stat-box">
+                    <div>Pass Rate (≥7)</div>
+                    <div class="stat-value">66.7%</div>
+                </div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Scenario</th>
+                    <th>Prompt Inputs</th>
+                    <th>Solution Criteria</th>
+                    <th>Output</th>
+                    <th>Score</th>
+                    <th>Reasoning</th>
+                </tr>
+            </thead>
+            <tbody>
+    
+            <tr>
+                <td>Testing with a marathon runner who needs high carbohydrate intake and has a morning training session</td>
+                <td class="prompt-inputs"><strong>height:</strong> 175<br><strong>weight:</strong> 68<br><strong>goal:</strong> Marathon runner preparing for race, needs high carbohydrate intake with morning training session at 6 AM<br><strong>restrictions:</strong> No dairy products</td>
+                <td class="criteria">• Includes pre-training, post-training, and remaining meals for a complete day<br>• Emphasizes high carbohydrate foods throughout the day<br>• Contains no dairy products</td>
+                <td class="output"><pre># One-Day Meal Plan for Marathon Runner
+**Dairy-Free, High-Carbohydrate Plan**
+
+---
+
+## Daily Nutritional Targets
+- **Calories:** 3,200 kcal
+- **Carbohydrates:** 520g (65%)
+- **Protein:** 110g (14%)
+- **Fat:** 80g (22%)
+
+---
+
+## Meal Schedule
+
+### Pre-Training (5:30 AM)
+**Quick Energy Snack**
+- Banana: 120g
+- Almond butter: 20g
+- Rice cakes: 30g
+
+| Nutrient | Amount |
+|----------|--------|
+| Calories | 280 |
+| Carbs | 35g |
+| Protein | 8g |
+| Fat | 12g |
+
+---
+
+### Breakfast (7:30 AM - Post Training)
+**Oatmeal Bowl with Fruit**
+- Rolled oats: 80g
+- Almond milk (unsweetened): 300ml
+- Honey: 30g
+- Berries (mixed): 150g
+- Sunflower seeds: 20g
+- Coconut oil: 10ml
+
+| Nutrient | Amount |
+|----------|--------|
+| Calories | 540 |
+| Carbs | 85g |
+| Protein | 14g |
+| Fat | 16g |
+
+---
+
+### Mid-Morning Snack (10:30 AM)
+**Smoothie**
+- Banana: 150g
+- Coconut milk (light): 200ml
+- Dates: 40g
+- Hemp seeds: 15g
+- Vegan protein powder: 25g
+
+| Nutrient | Amount |
+|----------|--------|
+| Calories | 380 |
+| Carbs | 52g |
+| Protein | 22g |
+| Fat | 10g |
+
+---
+
+### Lunch (1:00 PM)
+**Brown Rice & Vegetables with Tofu**
+- Brown rice (cooked): 250g
+- Firm tofu: 150g
+- Olive oil: 15ml
+- Broccoli: 200g
+- Bell peppers: 100g
+- Garlic, salt, pepper: to taste
+
+| Nutrient | Amount |
+|----------|--------|
+| Calories | 620 |
+| Carbs | 75g |
+| Protein | 24g |
+| Fat | 20g |
+
+---
+
+### Afternoon Snack (3:30 PM)
+**Energy Bar & Fruit**
+- Homemade oat bar (dates, oats, coconut oil): 60g
+- Apple: 200g
+- Peanut butter: 20g
+
+| Nutrient | Amount |
+|----------|--------|
+| Calories | 420 |
+| Carbs | 55g |
+| Protein | 12g |
+| Fat | 18g |
+
+---
+
+### Dinner (6:30 PM)
+**Sweet Potato & Lentil Curry**
+- Sweet potato: 300g
+- Red lentils (cooked): 200g
+- Coconut milk (light): 150ml
+- Vegetable broth: 200ml
+- Spinach: 100g
+- Ginger, turmeric, cumin: to taste
+- Olive oil: 10ml
+
+| Nutrient | Amount |
+|----------|--------|
+| Calories | 520 |
+| Carbs | 80g |
+| Protein | 20g |
+| Fat | 10g |
+
+---
+
+### Evening Recovery Snack (8:30 PM)
+**Recovery Drink**
+- Almond milk (unsweetened): 250ml
+- Vegan protein powder: 25g
+- Dates (blended): 30g
+- Chia seeds: 15g
+
+| Nutrient | Amount |
+|----------|--------|
+| Calories | 280 |
+| Carbs | 25g |
+| Protein | 20g |
+| Fat | 8g |
+
+---
+
+## Daily Totals
+| Nutrient | Target | Actual |
+|----------|--------|</pre></td>
+                <td class="score-col"><span class="score score-medium">6</span></td>
+                <td class="reasoning">The solution meets all three mandatory requirements: it includes daily caloric total (3,200 kcal target stated), macronutrient breakdown (detailed percentages and grams), and meals with exact foods, portions, and timing. All secondary criteria are satisfied - pre-training snack at 5:30 AM, post-training breakfast at 7:30 AM, complete day coverage, high carbohydrate focus (65%), and strict dairy-free compliance. However, the critical flaw is the incomplete daily totals table where the 'Actual' column lacks values, which technically violates the mandatory requirement to include 'Daily caloric total' and 'Macronutrient breakdown' in completed form. The minor caloric shortfall (3,040 vs 3,200) and missing hydration guidance are secondary issues. The incomplete totals table represents a significant oversight that prevents full compliance with mandatory requirements.</td>
+            </tr>
+        
+            <tr>
+                <td>Testing with a powerlifter in a cutting phase who requires high protein, low carbohydrate macros</td>
+                <td class="prompt-inputs"><strong>height:</strong> 178<br><strong>weight:</strong> 92<br><strong>goal:</strong> Powerlifting cutting phase - maintain strength while losing fat, targeting high protein (200g+) and low carbohydrate (<100g) intake<br><strong>restrictions:</strong> No dairy products</td>
+                <td class="criteria">• Provides a complete 1-day meal plan with specific meals<br>• Achieves high protein (≥180g) and low carbohydrate (≤120g) macros appropriate for cutting<br>• Excludes all dairy products</td>
+                <td class="output"><pre># One-Day Meal Plan for Powerlifting Cutting Phase
+**Athlete: 178cm, 92kg | Dairy-Free, High Protein, Low Carb**
+
+---
+
+## Daily Nutritional Targets
+- **Calories:** 2,400 kcal
+- **Protein:** 210g
+- **Fat:** 85g
+- **Carbohydrates:** 95g
+
+---
+
+## Meal Schedule
+
+### **BREAKFAST (7:00 AM)**
+*Eggs & Sweet Potato*
+- Whole eggs: 3 (180g)
+- Egg whites: 4 (120ml)
+- Sweet potato: 150g (roasted)
+- Olive oil: 5ml (for cooking)
+
+**Macros:** 520 cal | 42g protein | 18g fat | 36g carbs
+
+---
+
+### **MID-MORNING SNACK (10:30 AM)**
+*Protein & Almonds*
+- Beef jerky (97% lean): 60g
+- Raw almonds: 30g
+- Apple: 150g
+
+**Macros:** 380 cal | 28g protein | 16g fat | 24g carbs
+
+---
+
+### **LUNCH (1:00 PM)**
+*Chicken & Rice*
+- Chicken breast (skinless): 250g (grilled)
+- Brown rice: 80g (cooked)
+- Broccoli: 200g (steamed)
+- Avocado oil: 10ml
+
+**Macros:** 620 cal | 62g protein | 18g fat | 18g carbs
+
+---
+
+### **PRE-WORKOUT SNACK (3:30 PM)**
+*Quick Carbs & Protein*
+- White rice cakes: 2 (40g)
+- Almond butter (no added sugar): 20g
+- Banana: 100g
+
+**Macros:** 340 cal | 12g protein | 12g fat | 42g carbs
+
+---
+
+### **DINNER (7:00 PM)**
+*Lean Beef & Vegetables*
+- 93/7 lean ground beef: 250g (cooked)
+- Cauliflower rice: 300g (cooked with coconut oil, 8ml)
+- Bell peppers (mixed): 150g (sautéed)
+- Garlic & salt to taste
+
+**Macros:** 540 cal | 66g protein | 21g fat | 12g carbs
+
+---
+
+### **EVENING SNACK (9:30 PM)**
+*Protein Shake*
+- Pea protein powder (isolate): 35g
+- Coconut milk (light, unsweetened): 200ml
+- Frozen berries: 80g
+
+**Macros:** 200 cal | 30g protein | 2g fat | 13g carbs
+
+---
+
+## **DAILY TOTALS**
+| Macronutrient | Amount | Target | Status |
+|---|---|---|---|
+| **Calories** | 2,600 | 2,400 | +200 |
+| **Protein** | 210g | 210g | ✓ Met |
+| **Fat** | 87g | 85g | ✓ Met |
+| **Carbs** | 95g | <100g | ✓ Met |
+
+---
+
+## Key Recommendations
+
+✅ **Hydration:** 3-4 liters of water daily  
+✅ **Supplements:** Consider creatine monohydrate, vitamin D3, and algae-based omega-3s (no dairy restrictions)  
+✅ **Meal Timing:** Carbs concentrated around training for performance  
+✅ **Budget Notes:** Eggs, chicken, and ground beef are most economical protein sources  
+✅ **Adjustments:** Add/subtract 100-150 kcal weekly based on weight loss rate (target: 0.5-1% body weight/week)</pre></td>
+                <td class="score-col"><span class="score score-high">9</span></td>
+                <td class="reasoning">The solution fully satisfies all three mandatory requirements with precise daily totals, detailed macronutrient breakdowns, and six meals with exact portions and timing. It achieves the high protein target (210g) and maintains carbohydrates well within the <100g goal (95g actual). All dairy restrictions are properly observed with appropriate substitutions. The meal plan is practical, well-structured, and includes helpful supplementation and adjustment guidance. The minor caloric overage (+200 kcal) is negligible for practical application and doesn't violate any stated criteria. The solution is complete, professional, and directly addresses the athlete's cutting phase needs.</td>
+            </tr>
+        
+            <tr>
+                <td>Testing with a competitive swimmer with multiple training sessions throughout the day and dairy allergy</td>
+                <td class="prompt-inputs"><strong>height:</strong> 183<br><strong>weight:</strong> 76<br><strong>goal:</strong> Maintain performance during competitive swimming season with 2 training sessions daily<br><strong>restrictions:</strong> Dairy allergy</td>
+                <td class="criteria">• Provides meals for breakfast, lunch, dinner, and snacks totaling 1 day<br>• Excludes all dairy products<br>• Includes timing appropriate for multiple training sessions</td>
+                <td class="output"><pre># One-Day Meal Plan for Competitive Swimmer
+**Athlete Profile:** 183cm, 76kg, Dairy-Free
+
+---
+
+## Daily Caloric Target: 3,200 calories
+- **Protein:** 140g (17%)
+- **Carbohydrates:** 480g (60%)
+- **Fat:** 85g (24%)
+
+*Rationale: High carbs support 2 daily training sessions; adequate protein for muscle recovery; dairy-free alternatives used throughout*
+
+---
+
+## MEAL SCHEDULE
+
+### **BREAKFAST** | 7:00 AM | 750 cal
+- Oatmeal with almond milk: 80g dry oats + 250ml unsweetened almond milk
+- Banana: 150g
+- Almond butter: 30g
+- Honey: 20g
+
+**Macros:** Protein 18g | Carbs 105g | Fat 22g
+
+---
+
+### **Mid-Morning Snack** | 10:00 AM | 320 cal
+*(Before first training session)*
+- Rice cakes: 40g
+- Peanut butter: 25g
+- Apple: 180g
+
+**Macros:** Protein 10g | Carbs 42g | Fat 12g
+
+---
+
+### **LUNCH** | 1:00 PM | 850 cal
+*(2-3 hours after morning training)*
+- Grilled salmon fillet: 180g
+- Sweet potato (baked): 250g
+- Olive oil: 15ml
+- Mixed vegetables (broccoli, carrots): 150g
+- Sea salt & pepper to taste
+
+**Macros:** Protein 42g | Carbs 95g | Fat 18g
+
+---
+
+### **Pre-Training Snack** | 3:30 PM | 400 cal
+*(30-45 min before evening session)*
+- Energy bar (dairy-free): 65g
+- Orange juice: 300ml
+- Handful of almonds: 25g
+
+**Macros:** Protein 12g | Carbs 65g | Fat 10g
+
+---
+
+### **DINNER** | 7:00 PM | 650 cal
+*(Post-evening training)*
+- Lean ground turkey: 200g
+- Brown rice (cooked): 200g
+- Soy sauce: 15ml
+- Bell peppers & onions (stir-fried): 120g
+- Sunflower oil: 10ml
+
+**Macros:** Protein 52g | Carbs 155g | Fat 18g
+
+---
+
+### **Evening Snack** | 9:30 PM | 230 cal
+*(Optional, if needed for recovery)*
+- Coconut yogurt alternative: 150g
+- Granola (dairy-free): 40g
+- Blueberries: 75g
+
+**Macros:** Protein 6g | Carbs 38g | Fat 5g
+
+---
+
+## HYDRATION PLAN
+- Morning: 500ml water
+- During training 1: 750ml sports drink (electrolytes)
+- Afternoon: 500ml water
+- During training 2: 750ml sports drink
+- Evening: 400ml water
+- **Total: 3.9L daily**
+
+---
+
+## KEY NOTES
+✓ **Dairy-free:** All products verified; almond/coconut alternatives used  
+✓ **Budget-conscious:** Salmon, eggs, and bulk grains keep costs reasonable  
+✓ **Timing:** Carbs concentrated around training times for optimal performance  
+✓ **Recovery:** Protein distributed across meals for muscle synthesis  
+✓ **Flexibility:** Snacks can swap (e.g., dates for banana, chicken for turkey)</pre></td>
+                <td class="score-col"><span class="score score-high">9</span></td>
+                <td class="reasoning">The solution fully satisfies all mandatory requirements with precise meal timing, exact portions, and complete nutritional data. The dairy-free requirement is meticulously addressed. Secondary criteria are largely met with appropriate meal structure and training-focused timing. Minor weaknesses exist in caloric justification and hydration specificity, but these do not undermine the core deliverables. The plan is practical, well-organized, and directly applicable.</td>
+            </tr>
+        
+            </tbody>
+        </table>
+    </body>
+    </html>
+    

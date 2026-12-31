@@ -1,22 +1,23 @@
 // Единственият начин за качване в R2. Отказва, ако хранилището би минало тавана.
-// npm run upload -- <файл> <ключ> [--local]
+// npm run upload -- <файл> <ключ> --local | staging | production
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { BUCKET, requireAccount, stop, wrangler } from './wrangler.mjs';
+import { stop, target, wrangler } from './wrangler.mjs';
 
-const CAP = 5e9;        // безплатни са 10 GB; половината е запас
+// Безплатните 10 GB са за целия акаунт. Половината остава запас.
+const CAPS = { staging: 5e8, production: 5e9 };
 const MAX_FILE = 3e8;   // wrangler качва до 315 MB
 // Показателят на Cloudflare закъснява, затова помним и какво сме качили. Файлът се записва в git.
 const LEDGER = 'uploads.json';
 const [file, key, where] = process.argv.slice(2);
+const USAGE = 'npm run upload -- <файл> <курс>/<урок>/v1.mp4 --local, staging или production';
 
-if (!file || !/^[a-z0-9-]+(\/[a-z0-9-]+)*\/[a-z0-9.-]+\.(mp4|pdf)$/.test(key ?? '')) stop('npm run upload -- <файл> <курс>/<урок>/v1.mp4 [--local]');
-const local = where === '--local';
+if (!file || !/^[a-z0-9-]+(\/[a-z0-9-]+)*\/[a-z0-9.-]+\.(mp4|pdf)$/.test(key ?? '')) stop(USAGE);
+const at = target(where, USAGE), local = at.name === 'local', CAP = CAPS[at.name], BUCKET = at.bucket;
 const size = statSync(file).size;
-const ledger = existsSync(LEDGER) ? JSON.parse(readFileSync(LEDGER, 'utf8')) : {};
+const all = existsSync(LEDGER) ? JSON.parse(readFileSync(LEDGER, 'utf8')) : {}, ledger = all[at.name] ?? {};
 if (size > MAX_FILE) stop(`файлът е ${(size / 1e6).toFixed(0)} MB, а таванът е ${MAX_FILE / 1e6} MB`);
 
 if (!local) {
-  requireAccount();
   const r = wrangler(['r2', 'bucket', 'info', BUCKET, '--jurisdiction', 'eu', '--json'], true);
   const reported = parseSize(r.stdout);
   if (r.status !== 0 || reported === null) stop(`не мога да прочета колко е заето:\n${r.stdout}${r.stderr}`);
@@ -26,7 +27,7 @@ if (!local) {
 }
 const type = key.endsWith('.pdf') ? 'application/pdf' : 'video/mp4';
 const status = wrangler(['r2', 'object', 'put', `${BUCKET}/${key}`, '--file', file, '--content-type', type, '--jurisdiction', 'eu', local ? '--local' : '--remote']).status ?? 1;
-if (status === 0 && !local) writeFileSync(LEDGER, `${JSON.stringify({ ...ledger, [key]: size }, null, 2)}\n`);
+if (status === 0 && !local) writeFileSync(LEDGER, `${JSON.stringify({ ...all, [at.name]: { ...ledger, [key]: size } }, null, 2)}\n`);
 process.exit(status);
 
 function parseSize(out) {

@@ -1,7 +1,7 @@
 // Подготвя локалната база и пробно видео. Нищо не отива в облака.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
-import { BUCKET, stop, wrangler } from './wrangler.mjs';
+import { stop, target, wrangler } from './wrangler.mjs';
 
 const VIDEO = 'seed/media/proba.mp4';
 mkdirSync('seed/media', { recursive: true });
@@ -16,5 +16,5 @@ const run = (args) => { if (wrangler(args).status !== 0) stop(args.slice(0, 3).j
 run(['d1', 'migrations', 'apply', 'DB', '--local']);
 if (spawnSync(process.execPath, ['scripts/seed.mjs', '--local'], { stdio: 'inherit' }).status !== 0) stop('seed');
 for (const n of ['01', '02', '03']) {
-  run(['r2', 'object', 'put', `${BUCKET}/ot-adem-do-yusuf/${n}/v1.mp4`, '--file', VIDEO, '--content-type', 'video/mp4', '--jurisdiction', 'eu', '--local']);
+  run(['r2', 'object', 'put', `${target('--local').bucket}/ot-adem-do-yusuf/${n}/v1.mp4`, '--file', VIDEO, '--content-type', 'video/mp4', '--jurisdiction', 'eu', '--local']);
 }

@@ -10,9 +10,14 @@
     "test:browser": "node test/browser.mjs",
     "test:account": "node test/browser-account.mjs",
     "test:progress": "node test/browser-progress.mjs",
+    "test:order": "node test/browser-order.mjs",
     "setup:local": "node scripts/setup-local.mjs",
     "seed": "node scripts/seed.mjs",
-    "upload": "node scripts/upload.mjs"
+    "upload": "node scripts/upload.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "sales": "node scripts/sales.mjs",
+    "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",

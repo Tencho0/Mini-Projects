@@ -17,8 +17,8 @@ it('попълнената конфигурация минава и за две�
   expect(problems(ready(), 'staging', texts)).toEqual([]);
   expect(problems(ready(), 'production', texts)).toEqual([]);
 });
-it('днешната конфигурация не може да се качи никъде', () => {
-  expect(problems(config(), 'staging', texts)).not.toEqual([]);
+it('днешната конфигурация може само за пробната среда, не за истинската', () => {
+  expect(problems(config(), 'staging', texts)).toEqual([]);
   expect(problems(config(), 'production', texts)).not.toEqual([]);
 });
 it.each<[string, (c: Config) => void, RegExp]>([

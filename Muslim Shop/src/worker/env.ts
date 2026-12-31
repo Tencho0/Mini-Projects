@@ -6,4 +6,12 @@ export interface Env {
   TIKTOK_URL: string;
   FACEBOOK_URL: string;
   YOUTUBE_URL: string;
+  FIREBASE_PROJECT_ID: string;
+  FIREBASE_API_KEY: string;
+  /** "1" = всеки може да се регистрира. Иначе влизат само адресите в TEST_EMAILS, а „Вход“ не се показва. */
+  REGISTRATION_OPEN: string;
+  /** Тайна: разрешени тестови адреси, разделени със запетая. */
+  TEST_EMAILS?: string;
+  /** Тайна: постоянният номер на Google акаунта на администратора. */
+  ADMIN_GOOGLE_ID?: string;
 }

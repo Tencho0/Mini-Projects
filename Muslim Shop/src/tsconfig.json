@@ -6,5 +6,5 @@
     "jsx": "react-jsx", "jsxImportSource": "hono/jsx",
     "types": ["vite/client", "@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"]
   },
-  "include": ["worker", "test"]
+  "include": ["worker", "test", "client"]
 }

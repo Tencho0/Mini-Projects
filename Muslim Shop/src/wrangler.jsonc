@@ -22,7 +22,12 @@
     // Празен адрес = връзката не се показва.
     "TIKTOK_URL": "",
     "FACEBOOK_URL": "",
-    "YOUTUBE_URL": ""
+    "YOUTUBE_URL": "",
+    // Пробният Firebase проект. Ключът е публичен: стои в страницата за вход.
+    "FIREBASE_PROJECT_ID": "istorii-proba",
+    "FIREBASE_API_KEY": "AIzaSyDuc3w174jq5eWKdz4fCDE9Q-iUZ6AMxAU",
+    // "0" = влизат само адресите в тайната TEST_EMAILS, а „Вход“ не се показва в менюто.
+    "REGISTRATION_OPEN": "0"
   },
   "observability": { "enabled": true, "logs": { "invocation_logs": false } }
 }

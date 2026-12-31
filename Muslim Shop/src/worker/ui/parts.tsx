@@ -64,13 +64,15 @@ export const CountNote: FC = () => (
   </div>
 );
 
-/** Без JavaScript остава обикновеният плейър на браузъра. player.js добавя големия бутон. */
-export const Player: FC<{ course: Course; lesson: Lesson; label: string; note: string }> = ({ course, lesson, label, note }) => (
-  <div class="player live" id="player" data-lesson={String(lesson.id)} data-free={lesson.isFree ? '1' : undefined}>
+/** Без JavaScript остава обикновеният плейър на браузъра. player.js добавя големия бутон. resumeS има само при право: тогава мястото се пази. */
+export const Player: FC<{ course: Course; lesson: Lesson; label: string; note: string; resumeS?: number }> = ({ course, lesson, label, note, resumeS }) => (
+  <div class="player live" id="player" data-lesson={String(lesson.id)} data-free={lesson.isFree ? '1' : undefined}
+    data-save={resumeS === undefined ? undefined : `/api/progress/${course.slug}/${lesson.slug}`} data-start={resumeS ? String(resumeS) : undefined}>
     <video controls playsinline preload="none" poster={image(course, lesson.slug)} src={`/video/${course.slug}/${lesson.slug}`}
       aria-label={splitName(lesson.title).name}></video>
     <button class="c" type="button" id="play" hidden>
       <span class="p"><Icon name="play" /></span><span><b>{label}</b>{note}</span>
+      {resumeS ? <progress class="bar" aria-hidden="true" max={lesson.durationS!} value={resumeS} /> : null}
     </button>
     <div class="c broke" id="broke" role="alert" hidden>
       <div><b>Връзката прекъсна</b><span>Ще продължите от същото място.</span>

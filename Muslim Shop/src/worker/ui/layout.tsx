@@ -7,6 +7,7 @@ export interface Site {
   /** Пътят на страницата, без параметрите. */
   path: string;
   env: Env;
+  user: { isAdmin: boolean } | null;
 }
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
   title: string;
   description?: string;
   /** Коя връзка от менюто е текущата. */
-  here?: 'kursove' | 'za-nas';
+  here?: 'kursove' | 'za-nas' | 'vhod' | 'profil' | 'moite';
   scripts?: string[];
   /** Страници, които никога не бива да са в Google. */
   noindex?: boolean;
@@ -28,6 +29,9 @@ export const isPublic = (env: Env) => env.STAGE === 'production';
 
 const channels = (env: Env) =>
   ([['TikTok', env.TIKTOK_URL], ['Facebook', env.FACEBOOK_URL], ['YouTube', env.YOUTUBE_URL]] as const).filter(([, url]) => url.startsWith('https://'));
+
+/** След входа човекът се връща на курса или урока, от който е тръгнал. */
+export const loginUrl = (site: Site) => (site.path.startsWith('/kursove/') ? `/vhod?next=${encodeURIComponent(site.path)}` : '/vhod');
 
 export const OurChannel: FC<{ env: Env }> = ({ env }) => {
   const first = channels(env)[0];
@@ -68,12 +72,19 @@ export const Layout: FC<PropsWithChildren<Props>> = ({ site, title, description,
       </head>
       <body>
         <a class="skip" href="#main">Към съдържанието</a>
-        <header class="top">
+        <header class={site.user ? 'top u' : 'top'}>
           <div class="wrap">
             <a class="brand" href="/">{BRAND}</a>
             <nav class="m" aria-label="Основна">
-              <a href="/#kursove" aria-current={here === 'kursove' ? 'true' : undefined}>Курсове</a>
-              <a href="/za-nas" aria-current={here === 'za-nas' ? 'page' : undefined}>За нас</a>
+              {!site.user?.isAdmin && <a href="/#kursove" aria-current={here === 'kursove' ? 'true' : undefined}>Курсове</a>}
+              {site.user ? <>
+                <a href="/moite-kursove" aria-current={here === 'moite' ? 'page' : undefined}>Моите курсове</a>
+                <a href="/profil" aria-current={here === 'profil' ? 'page' : undefined}>Профил</a>
+                {site.user.isAdmin && <a href="/admin">Администрация</a>}
+              </> : <>
+                <a href="/za-nas" aria-current={here === 'za-nas' ? 'page' : undefined}>За нас</a>
+                {env.REGISTRATION_OPEN === '1' && <a class="in" href={loginUrl(site)} aria-current={here === 'vhod' ? 'page' : undefined}>Вход</a>}
+              </>}
             </nav>
           </div>
         </header>

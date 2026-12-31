@@ -3,20 +3,26 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "build": "node scripts/build-client.mjs",
+    "dev": "npm run build && wrangler dev",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:browser": "node test/browser.mjs",
+    "test:account": "node test/browser-account.mjs",
+    "test:progress": "node test/browser-progress.mjs",
     "setup:local": "node scripts/setup-local.mjs",
     "seed": "node scripts/seed.mjs",
     "upload": "node scripts/upload.mjs"
   },
   "dependencies": {
-    "hono": "^5.0.7"
+    "firebase": "^13.5.1",
+    "hono": "^5.0.7",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@cloudflare/workers-types": "^5.20261229.1",
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",

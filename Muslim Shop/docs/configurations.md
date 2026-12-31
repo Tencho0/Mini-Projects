@@ -117,7 +117,7 @@
 | Имейл за поддръжка | Имейлът на собственика на проекта. Клиентите може да го видят при вход с Google |
 | Конзола | <https://console.firebase.google.com/project/istorii-proba> |
 
-Web API key не е тайна: той стои в страницата за вход и само показва кой е проектът.
+Web API key не е тайна: той стои в страницата за вход и само показва кой е проектът. **Не се ограничава по адрес на сайт** в Google Cloud: сървърът ни го ползва без такъв адрес и всеки вход би спрял.
 
 Изключени при създаването: Google Analytics, Gemini in Firebase и Google Developer Program. Приети са само условията на Firebase.
 
@@ -170,7 +170,7 @@ Web API key не е тайна: той стои в страницата за в�
 |---|---|
 | Хранилище | `Tencho0/Mini-Projects`, **публично** |
 | Клон | `muslim-shop-design` |
-| Извън git | `node_modules/`, `.wrangler/`, `.dev.vars`, `seed/media/`, `public/login.js`, `docs/configurations.local.md` |
+| Извън git | `node_modules/`, `.wrangler/`, `.dev.vars`, `seed/media/`, `public/login.js`, `public/auth/`, `docs/configurations.local.md` |
 
 ## 7. Истинският сайт (`src/`)
 
@@ -185,6 +185,11 @@ Web API key не е тайна: той стои в страницата за в�
 | `CONTACT_EMAIL` | `pomosht@example.com`, **примерен** |
 | `TIKTOK_URL`, `FACEBOOK_URL`, `YOUTUBE_URL` | Празни. Празен адрес не се показва |
 | Събития на ден | До 15 000 опита, после записването спира (`worker/domain/events.ts`) |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY` | Пробният проект `istorii-proba` от раздел 3. Истинският сайт ще има отделен |
+| `REGISTRATION_OPEN` | `0`: влизат само адресите в `TEST_EMAILS`, а „Вход“ не се показва в менюто. `1` отваря регистрацията за всички |
+| `TEST_EMAILS` | Тайна. Локално е в `src/.dev.vars`, извън git. **Празна** |
+| `ADMIN_GOOGLE_ID` | Тайна. Номерът на Google акаунта на администратора. **Празна.** Как се намира: `src/README.md` |
+| Сесии и вход | Същите правила като в раздел 4. Кодът е в `src/worker/lib/session.ts` и `src/worker/routes/account.tsx` |
 
 ## 8. Отворени настройки
 

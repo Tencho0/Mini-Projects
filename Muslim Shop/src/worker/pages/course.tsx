@@ -6,15 +6,17 @@ import { lessonsText, price, splitName, upperFirst } from '../lib/text';
 import { Layout, OurChannel, type Site } from '../ui/layout';
 import { CountNote, Cover, Icon, Name, Player, Share, Sources, Stuck, about, courseUrl, dueText, image, lessonUrl } from '../ui/parts';
 
-const Order: FC<{ course: Course; env: Env }> = ({ course, env }) => course.salesOpen
+const Order: FC<{ course: Course; env: Env; owned: boolean }> = ({ course, env, owned }) => owned
+  ? <a class="btn" href="/moite-kursove">Към моите курсове</a>
+  : course.salesOpen
   ? <a class="btn order" href={`${courseUrl(course)}/zayavka`}>Искам курса</a>
   : <p class="note">Поръчките още не са отворени. Новините са в <OurChannel env={env} />.</p>;
 
-const Item: FC<{ course: Course; l: Lesson; now: number }> = ({ course, l, now }) => {
-  const watch = l.published && l.isFree;
+const Item: FC<{ course: Course; l: Lesson; now: number; owned: boolean }> = ({ course, l, now, owned }) => {
+  const watch = l.published && (l.isFree || owned);
   const body = <>
     <span><b><Name title={l.title} /></b>{l.subtitle && <><span>{l.subtitle}</span><br /></>}
-      <span class="s">{watch ? <><u>Гледай сега</u>, безплатен</> : l.published ? 'Готов, част от курса' : dueText(l, now)}</span></span>
+      <span class="s">{watch ? <><u>Гледай сега</u>{l.isFree && ', безплатен'}</> : l.published ? 'Готов, част от курса' : dueText(l, now)}</span></span>
     <img src={image(course, `${l.slug}-s`)} alt="" width="132" height="84" loading="lazy" />
   </>;
   return <li class={l.published ? 'out' : ''}>{watch ? <a class="pic" href={lessonUrl(course, l)}>{body}</a> : <div class="pic r">{body}</div>}</li>;
@@ -24,7 +26,7 @@ const Q: FC<{ q: string; open?: boolean; children?: unknown }> = ({ q, open, chi
   <details open={open}><summary>{q}<Icon name="caret-right" /></summary><p class="muted">{children}</p></details>
 );
 
-export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: string; source: string | null }> = ({ site, course: c, now, viewId, source }) => {
+export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: string; source: string | null; owned: boolean }> = ({ site, course: c, now, viewId, source, owned }) => {
   const free = freeLesson(c);
   const total = c.lessons.length;
   const ready = c.lessons.filter((l) => l.published).length;
@@ -51,10 +53,10 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
             <h2>Един път, {lessonsText(total)}</h2>
             <p class="muted">{ready === total ? 'Всички уроци са готови.'
               : `${ready === 1 ? 'Днес е готов' : 'Днес са готови'} ${ready} от ${total} урока. Останалите излизат до датите в списъка.`}</p>
-            <p class="price"><b>{cost}</b> еднократно</p>
-            <Order course={c} env={site.env} />
+            {owned ? <p class="ok">Имате достъп до целия курс.</p> : <p class="price"><b>{cost}</b> еднократно</p>}
+            <Order course={c} env={site.env} owned={owned} />
           </div>
-          <ol class="way day" role="list">{c.lessons.map((l) => <Item course={c} l={l} now={now} />)}</ol>
+          <ol class="way day" role="list">{c.lessons.map((l) => <Item course={c} l={l} now={now} owned={owned} />)}</ol>
         </div>
       </section>
       {free && (
@@ -84,12 +86,12 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
               <li><b>PDF книжка</b><span>{!c.bookletReady && 'Още се подготвя. '}Историите и източниците за четене заедно с децата</span></li>
               <li><b>Без абонамент</b><span>Плащате веднъж, с банков превод</span></li>
             </ul>
-            <p class="price"><b>{cost}</b></p>
-            {c.salesOpen && <ol class="steps" role="list">
+            {owned ? <p class="ok">Имате достъп до целия курс.</p> : <p class="price"><b>{cost}</b></p>}
+            {c.salesOpen && !owned && <ol class="steps" role="list">
               <li>Влизате с имейл</li><li>Превеждате {cost} по банков път</li>
               <li>Получавате достъп, обикновено до 24{'\u00a0'}часа, след като преводът пристигне</li>
             </ol>}
-            <Order course={c} env={site.env} />
+            <Order course={c} env={site.env} owned={owned} />
           </div>
         </div>
       </section>

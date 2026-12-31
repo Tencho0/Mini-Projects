@@ -1,10 +1,11 @@
 // Подготвя локалната база и пробно видео. Нищо не отива в облака.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { BUCKET, stop, wrangler } from './wrangler.mjs';
 
 const VIDEO = 'seed/media/proba.mp4';
 mkdirSync('seed/media', { recursive: true });
+if (!existsSync('.dev.vars')) copyFileSync('.dev.vars.example', '.dev.vars'); // тук се пишат имейлите, които могат да влизат
 if (!existsSync(VIDEO)) {
   // 60 секунди цветна таблица с тон: колкото за пускане и превъртане.
   const r = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1280x720:r=25:d=60', '-f', 'lavfi', '-i', 'sine=f=220:d=60',

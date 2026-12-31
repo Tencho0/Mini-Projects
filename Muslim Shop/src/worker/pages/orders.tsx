@@ -111,6 +111,7 @@ const Waiting: FC<Props & { note: string }> = ({ site, order: o, email, now, not
       <dl class="tr">
         <Row id="poluchatel" label="Получател" value={to.name} />
         <Row id="iban" label="IBAN" value={to.iban.replace(/(.{4})(?=.)/g, '$1 ')} copy={to.iban} />
+        {to.bic && <Row id="bic" label="BIC, ако банката го поиска" value={to.bic} />}
         <Row id="suma" label="Сума" value={sum} copy={sum.replace(/[^\d,]/g, '')} />
         <Row id="osnovanie" label="Основание" value={o.code} small="Само този код, без други думи. По него ви намираме." />
       </dl>

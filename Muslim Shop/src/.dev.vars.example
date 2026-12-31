@@ -5,3 +5,7 @@ TEST_EMAILS=
 ADMIN_GOOGLE_ID=
 # Revolut профилът за плащане, без @. Празно: плаща се само с банков превод.
 REVOLUT_TAG=
+# Данни за банковия превод. Без тях на компютъра се показват измислени от wrangler.jsonc. BIC е по желание, за чужд IBAN.
+# PAYEE_NAME=
+# IBAN=
+# BIC=

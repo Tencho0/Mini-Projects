@@ -23,9 +23,9 @@ export function orderState(status: string, o: { expiresAt: number; hasRight: boo
 }
 
 /** Истинските данни са тайни и може да липсват в нова среда. Тогава заявка не се приема: човекът не би знаел къде да преведе. */
-export function payee(env: Env): { name: string; iban: string } | null {
+export function payee(env: Env): { name: string; iban: string; bic: string } | null {
   const name = (env.PAYEE_NAME ?? '').trim(), iban = (env.IBAN ?? '').replace(/\s/g, '');
-  return name && iban ? { name, iban } : null;
+  return name && iban ? { name, iban, bic: (env.BIC ?? '').trim() } : null;
 }
 
 /** Адресът за плащане през Revolut. Сгрешен профил се пропуска: парите биха отишли при непознат. */

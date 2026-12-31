@@ -28,7 +28,7 @@
 
 1. `npx wrangler d1 create shop-staging --jurisdiction eu` и `npx wrangler r2 bucket create shop-media-staging --jurisdiction eu`. Номерът на базата се записва в `wrangler.jsonc`, `env.staging`.
 2. `npm run deploy -- staging`
-3. `npx wrangler secret put <име> --env staging` за `PAYEE_NAME`, `IBAN`, по желание `REVOLUT_TAG`, `TEST_EMAILS` и `ADMIN_GOOGLE_ID`. В пробната среда получателят и IBAN остават измислени.
+3. `npx wrangler secret put <име> --env staging` за `PAYEE_NAME`, `IBAN`, по желание `BIC` и `REVOLUT_TAG`, `TEST_EMAILS` и `ADMIN_GOOGLE_ID`. В пробната среда получателят и IBAN остават измислени.
 4. `npm run seed -- staging`, после `npm run upload -- <файл> <ключ> staging` за късо пробно видео.
 5. Firebase: адресът в Authorized domains, `https://<адрес>/akaunt` като action URL.
 6. `ADMIN_GOOGLE_ID`: как се намира пише в `src/README.md`.

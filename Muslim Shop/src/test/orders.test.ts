@@ -99,6 +99,11 @@ describe('формуляр (FR-14, FR-18)', () => {
       expect(page.html).toContain('още не превеждайте'); expect(page.html).not.toContain('Основание');
     } finally { console.error = old; }
   });
+  it('BIC се показва само когато е зададен', async () => {
+    const a = await ana(), code = await a.order();
+    const see = async (BIC: string) => (await text(await a.h.req(`/zayavka/${code}`, {}, a.cookie, { BIC }))).html;
+    expect(await see('TESTBGSF')).toContain('id="bic">TESTBGSF'); expect(await see('')).not.toContain('BIC');
+  });
   it('Revolut се показва само с правилен профил, с кода и сумата до него', async () => {
     const a = await ana(), code = await a.order();
     const see = async (path: string, tag?: string) => (await text(await a.h.req(path, {}, a.cookie, { REVOLUT_TAG: tag } as { REVOLUT_TAG: string }))).html;

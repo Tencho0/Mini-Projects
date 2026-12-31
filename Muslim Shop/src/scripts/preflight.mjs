@@ -12,7 +12,7 @@ export function problems(config, where, { legalText, seedText }) {
   need(v.STAGE === where, `STAGE трябва да е ${where}`);
   need(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.CONTACT_EMAIL ?? ''), 'няма имейл за контакт');
   need(v.FIREBASE_PROJECT_ID && v.FIREBASE_API_KEY, 'няма Firebase проект');
-  for (const secret of ['PAYEE_NAME', 'IBAN', 'REVOLUT_TAG', 'ADMIN_GOOGLE_ID', 'TEST_EMAILS']) need(!(secret in v), `${secret} не бива да е в този файл: хранилището е публично`);
+  for (const secret of ['PAYEE_NAME', 'IBAN', 'BIC', 'REVOLUT_TAG', 'ADMIN_GOOGLE_ID', 'TEST_EMAILS']) need(!(secret in v), `${secret} не бива да е в този файл: хранилището е публично`);
   if (where === 'production') {
     need(!/@example\./.test(v.CONTACT_EMAIL ?? ''), 'имейлът за контакт е примерен');
     need(v.FIREBASE_PROJECT_ID !== other?.vars?.FIREBASE_PROJECT_ID, 'Firebase проектът е пробният');

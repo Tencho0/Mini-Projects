@@ -27,5 +27,5 @@ def google():
 with cf.ThreadPoolExecutor(6) as ex:
     print(*ex.map(ph,P.items()),sep='\n')
     print(*ex.map(fo,{'onest':'Onest:wght@100..900','manrope':'Manrope:wght@200..800','literata':'Literata:opsz,wght@7..72,300..800','source':'Source+Sans+3:wght@300..800'}.items()))
-    print(*ex.map(ic,[('play','fill'),('check','bold'),('arrow-right','regular'),('book-open-text','regular'),('clock','regular'),('device-mobile','regular'),('lock-simple','regular'),('caret-right','bold'),('copy','regular'),('magnifying-glass','bold'),('warning-circle','fill')]))
+    print(*ex.map(ic,[('play','fill'),('check','bold'),('arrow-right','regular'),('book-open-text','regular'),('clock','regular'),('device-mobile','regular'),('lock-simple','regular'),('caret-right','bold'),('copy','regular'),('magnifying-glass','bold'),('house','regular'),('receipt','regular'),('users-three','regular'),('film-strip','regular'),('chart-bar','regular'),('warning-circle','fill')]))
 google()

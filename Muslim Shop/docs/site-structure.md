@@ -63,7 +63,7 @@
 └── Администрация                       /admin
     ├── Заявки                          /admin/zayavki
     ├── Потребители                     /admin/potrebiteli
-    ├── Курсове и уроци                 /admin/kursove
+    ├── Курсове                         /admin/kursove
     └── Статистика                      /admin/statistika
 ```
 

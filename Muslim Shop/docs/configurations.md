@@ -79,7 +79,7 @@
 | `preview_urls` | `false` |
 | Static assets | `./public` |
 | Логове | Включени, без запис на отделните заявки (`invocation_logs: false`) |
-| Име на акаунта в `workers.dev` | Не е избрано от нас. Предложение: `istorii` |
+| Име на акаунта в `workers.dev` | `muslim-shop` |
 
 ### 2.5. Променливи и тайни
 
@@ -174,7 +174,7 @@ Web API key не е тайна: той стои в страницата за в�
 
 ## 7. Истинският сайт (`src/`)
 
-Работи само на компютъра. В облака още няма нищо за него. `wrangler.jsonc` описва и двете бъдещи среди, `staging` (Worker `istorii-proba`, D1 `shop-staging`, R2 `shop-media-staging`) и `production` (Worker `istorii`, D1 `shop`, R2 `shop-media`). Номерата на базите са празни, докато не се създадат, и `npm run deploy` отказва. Стъпките са в [opening-checklist.md](opening-checklist.md).
+**Пробната среда е качена на 31.12.2026** в акаунта „Muslim Shop“: Worker, база и хранилище в ЕС, 10 урока, пробно видео за „Адем“ и измислени данни за плащане. Регистрацията и поръчките са затворени, търсачките не я показват, но страниците се отварят от всеки с адреса. Истинската среда още не е създадена. `wrangler.jsonc` описва и двете, `staging` (Worker `istorii-proba`, D1 `shop-staging`, R2 `shop-media-staging`) и `production` (Worker `istorii`, D1 `shop`, R2 `shop-media`). Номерът на истинската база е празен, докато не се създаде, и `npm run deploy` отказва. Стъпките са в [opening-checklist.md](opening-checklist.md).
 
 | Настройка | Стойност |
 |---|---|
@@ -200,7 +200,7 @@ Web API key не е тайна: той стои в страницата за в�
 
 - [ ] Вход в две стъпки за Cloudflare и за Google акаунта на Firebase
 - [ ] Известие за разходи в Cloudflare
-- [ ] Име на акаунта в `workers.dev`
+- [x] Име на акаунта в `workers.dev`: `muslim-shop`
 - [ ] `TEST_EMAILS` и `ADMIN_GOOGLE_ID`
 - [ ] Трите настройки от 3.3
 - [ ] Имейл за контакт и адресите на трите канала
@@ -212,3 +212,4 @@ Web API key не е тайна: той стои в страницата за в�
 |---|---|
 | 31.12.2026 | Вързан Wrangler профил `muslim-shop`; създадени D1 `istorii-poc` и R2 `istorii-poc-media` в ЕС; качени тестови данни |
 | 31.12.2026 | Създаден Firebase проект `istorii-proba`; включен вход с имейл и с Google; правила за пароли; писма на български |
+| 31.12.2026 | Качена пробната среда: `shop-staging`, `shop-media-staging`, Worker `istorii-proba` |

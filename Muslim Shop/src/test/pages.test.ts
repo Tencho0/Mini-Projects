@@ -77,6 +77,13 @@ describe('курс и урок', () => {
     expect(html).toContain('href="/kursove/a/zayavka"');
     expect(html).not.toContain('Поръчките още не са отворени');
   });
+  it('условията: всяка точка от съдържанието води до своето заглавие, а отказът е сред тях', async () => {
+    const { html } = await page('/usloviya');
+    const links = [...html.matchAll(/<li><a class="lk" href="#([a-z]+)">(.*?)<\/a>/g)];
+    expect(links).toHaveLength(13);
+    for (const [, id, name] of links) expect(html).toContain(`<h2 id="${id}">${name}</h2>`);
+    expect(html).toContain('href="/otkaz">Откажете се от договора тук</a>. Приемаме');
+  });
   it('плейър има само който може да гледа', async () => {
     const [free, paid, soon, other, hidden, none] = await Promise.all(
       ['a/parvi', 'a/vtori', 'a/treti', 'b/vtori', 'c/taen', 'a/nyama'].map((p) => page(`/kursove/${p}`)));

@@ -6,7 +6,7 @@ import { harness, seed, seedMedia } from './helpers';
 beforeEach(async () => { await seed(); await seedMedia(); await env.DB.prepare('UPDATE courses SET sales_open = 1').run(); });
 const GOOGLE = { uid: 'uid-admin', email: 'admin@example.com', provider: 'google.com', googleId: '1000' };
 const DAY = 86400;
-const ORDER = { ime: 'Ана Проба', usl: '1', god: '1', vednaga: '1' };
+const ORDER = { ime: 'Ана Проба', usl: '1', god: '1' };
 
 async function people() {
   const h = harness();

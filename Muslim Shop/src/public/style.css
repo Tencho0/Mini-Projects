@@ -2090,6 +2090,21 @@ footer h2 {
 .legal .acts {
   margin-top: 28px;
 }
+.legal ul {
+  margin: 12px 0;
+  padding-left: 1.25em;
+  list-style: disc;
+}
+.legal nav ul {
+  columns: 17rem;
+  margin-top: 24px;
+  padding: 0;
+  list-style: none;
+}
+.legal nav a {
+  display: inline-block;
+  padding-block: 10px;
+}
 @media (max-width: 560px) {
   .broke b {
     font-size: 1.125rem;

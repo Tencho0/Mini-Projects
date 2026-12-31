@@ -79,10 +79,10 @@ const tests = {
     await heading(p, 'Заявка за курса'); assert.equal(path(p), FORM);
     assert.equal(await p.locator('input:checked').count(), 0); await shot(p, 'zayavka');
     await p.click('text=Поръчка със задължение'); await p.locator('#ime-e').waitFor(); await focused(p, 'ime'); await shot(p, 'zayavka-greshki');
-    await p.fill('#ime', 'Ана Проба'); await p.check('#usl'); await p.check('#god'); await p.click('text=Поръчка със задължение');
-    await focused(p, 'vednaga');
+    await p.fill('#ime', 'Ана Проба'); await p.check('#usl'); await p.click('text=Поръчка със задължение');
+    await focused(p, 'god');
     assert.deepEqual([await p.inputValue('#ime'), await p.isChecked('#usl')], ['Ана Проба', true]);
-    await p.check('#vednaga'); await p.dblclick('text=Поръчка със задължение');
+    await p.check('#god'); await p.dblclick('text=Поръчка със задължение');
     await heading(p, 'Преведете 19,90'); code = path(p).split('/').pop();
     assert.deepEqual(orders('ana@example.com'), [{ code, payer_name: 'Ана Проба' }]);
     for (const [name, want] of [['Основание', code], ['IBAN', 'BG00TEST00000000000000'], ['Сума', '19,90'], ['Получател', 'Проба Пробова']]) {
@@ -106,7 +106,7 @@ const tests = {
   async 'само с клавиатура: заявка, копиране, отказ'() {
     const p = await device('boris'); await p.goto(BASE + FORM);
     await tabTo(p, '#ime'); await p.keyboard.type('Борис Проба');
-    for (const id of ['usl', 'god', 'vednaga']) { await tabTo(p, `#${id}`); await p.keyboard.press('Space'); }
+    for (const id of ['usl', 'god']) { await tabTo(p, `#${id}`); await p.keyboard.press('Space'); }
     await tabTo(p, '.pay form .btn'); await p.keyboard.press('Enter'); await heading(p, 'Преведете');
     const mine = path(p).split('/').pop();
     await tabTo(p, '[aria-label="Копирай: Основание"]'); await p.keyboard.press('Enter');
@@ -118,8 +118,8 @@ const tests = {
   },
   async 'без JavaScript: грешки, заявка, данни за превода, отказ'() {
     const p = await device('dina', { javaScriptEnabled: false }); await p.goto(BASE + FORM);
-    await p.click('text=Поръчка със задължение'); assert.equal(await p.locator('.er:visible').count(), 4);
-    await p.fill('#ime', 'Дина'); for (const id of ['usl', 'god', 'vednaga']) await p.check(`#${id}`);
+    await p.click('text=Поръчка със задължение'); assert.equal(await p.locator('.er:visible').count(), 3);
+    await p.fill('#ime', 'Дина'); for (const id of ['usl', 'god']) await p.check(`#${id}`);
     await p.click('text=Поръчка със задължение'); await heading(p, 'Преведете');
     assert.equal(await p.locator('.cp:visible').count(), 0); assert.equal(await p.locator('#iban').textContent(), 'BG00 TEST 0000 0000 0000 00');
     const anon = await device(null, { javaScriptEnabled: false }); await anon.goto(`${BASE}/otkaz`);

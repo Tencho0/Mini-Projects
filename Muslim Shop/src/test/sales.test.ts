@@ -4,7 +4,7 @@ import { salesSql } from '../scripts/sales-sql.mjs';
 import { harness, seed } from './helpers';
 
 beforeEach(seed);
-const FORM = { ime: 'Ана Проба', usl: '1', god: '1', vednaga: '1' };
+const FORM = { ime: 'Ана Проба', usl: '1', god: '1' };
 const run = (open: boolean, slug?: string) => env.DB.prepare(salesSql(open, slug)).all<{ slug: string }>().then((r) => r.results.map((x) => x.slug));
 
 it('отваря само посочения курс, а спирането е за всички и веднага', async () => {

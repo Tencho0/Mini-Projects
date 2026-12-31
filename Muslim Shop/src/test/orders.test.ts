@@ -5,7 +5,7 @@ import { isCode } from '../worker/domain/order-code';
 import { NOW, ORIGIN, count, harness, seed } from './helpers';
 
 beforeEach(async () => { await seed(); await env.DB.prepare('UPDATE courses SET sales_open = 1').run(); });
-const FORM = '/kursove/a/zayavka', GOOD = { ime: 'Ана Проба', usl: '1', god: '1', vednaga: '1' };
+const FORM = '/kursove/a/zayavka', GOOD = { ime: 'Ана Проба', usl: '1', god: '1' };
 const row = <T = Record<string, unknown>>(sql: string, ...v: unknown[]) => env.DB.prepare(sql).bind(...v).first<T>();
 const run = (sql: string, ...v: unknown[]) => env.DB.prepare(sql).bind(...v).run();
 const text = async (r: Response) => ({ status: r.status, to: r.headers.get('Location'), html: await r.text() });
@@ -31,10 +31,10 @@ describe('формуляр (FR-14, FR-18)', () => {
     const { status, html } = await (await ana()).get(FORM);
     expect(status).toBe(200);
     expect(html).toContain('Общо 19,90\u00a0€'); expect(html).toContain('ana@example.com');
-    expect(html.match(/type="checkbox"/g)).toHaveLength(3); expect(html).not.toMatch(/<input[^>]* checked/);
+    expect(html.match(/type="checkbox"/g)).toHaveLength(2); expect(html).not.toMatch(/<input[^>]* checked/);
     expect(html).toContain('Поръчка със задължение за плащане'); expect(html).toContain('Последният излиза до 15 март');
   });
-  it.each([['ime', { ime: '  ' }], ['ime', { ime: 'а'.repeat(101) }], ['usl', { usl: '' }], ['god', { god: '' }], ['vednaga', { vednaga: 'on' }]])(
+  it.each([['ime', { ime: '  ' }], ['ime', { ime: 'а'.repeat(101) }], ['usl', { usl: '' }], ['god', { god: '' }]])(
     'сгрешено поле %s: посочва се, останалото се пази, заявка няма', async (field, bad) => {
       const { status, html } = await (await ana()).post({ ...GOOD, ...bad } as Record<string, string>);
       expect(status).toBe(422); expect(await count('orders')).toBe(0);
@@ -43,7 +43,7 @@ describe('формуляр (FR-14, FR-18)', () => {
       expect(input).toContain('aria-invalid="true"'); expect(input).toContain('autofocus'); expect(input).toContain(`${field}-e`);
       expect(html).toMatch(new RegExp(`<span class="er" id="${field}-e">`));
       if (field !== 'ime') expect(html).toContain('value="Ана Проба"');
-      expect(html.match(/<input[^>]* checked/g)).toHaveLength(field === 'ime' ? 3 : 2);
+      expect(html.match(/<input[^>]* checked/g)).toHaveLength(field === 'ime' ? 2 : 1);
     });
   it('името се показва като текст', async () => {
     expect((await (await ana()).post({ ime: '"><script>x</script>' })).html).not.toContain('<script>x');
@@ -56,9 +56,9 @@ describe('формуляр (FR-14, FR-18)', () => {
     expect(r.to).toBe(`/zayavka/${o.code}`); expect(isCode(String(o.code))).toBe(true);
     expect(o).toMatchObject({ customer_id: a.id, course_id: 1, amount_cents: 2490, payer_name: 'Ана Проба', status: 'awaiting_payment', terms_version: TERMS_VERSION, created_at: NOW, expires_at: NOW + 14 * 86400, is_test: 0 });
     const kept = JSON.parse(String(o.consents_json)) as { key: string; text: string }[];
-    expect(kept.map((x) => x.key)).toEqual(['terms', 'adult', 'immediate_start']);
+    expect(kept.map((x) => x.key)).toEqual(['terms', 'adult']);
     // Пази се точно това, което пише до отметките.
-    const labels = [...(await a.get('/kursove/b/zayavka')).html.matchAll(/<label for="(?:usl|god|vednaga)">(.*?)<\/label>/gs)].map((m) => m[1]!.replace(/<[^>]+>/g, ''));
+    const labels = [...(await a.get('/kursove/b/zayavka')).html.matchAll(/<label for="(?:usl|god)">(.*?)<\/label>/gs)].map((m) => m[1]!.replace(/<[^>]+>/g, ''));
     expect(kept.map((x) => x.text)).toEqual(labels); expect(labels).toEqual(CONSENTS.map((c) => c.text));
     await run('UPDATE courses SET price_cents = 9900');
     expect((await a.get(r.to!)).html).toContain('Преведете 24,90\u00a0€');
@@ -197,6 +197,8 @@ describe('отказ от договора (FR-31)', () => {
     const h = harness();
     expect((await text(await h.req('/'))).html).toContain('<a href="/otkaz">Откажете се от договора тук</a>');
     expect((await h.req('/otkaz')).status).toBe(200);
+    // Страницата на курса го показва само долу, но задължително го показва (ЗЗП, чл. 52а, ал. 2).
+    expect((await text(await h.req('/kursove/a'))).html.match(/href="\/otkaz"/g)).toHaveLength(1);
   });
   it('записва се едва след потвърждение и показва дата и час в София', async () => {
     const h = harness();

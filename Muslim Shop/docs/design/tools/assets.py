@@ -16,7 +16,16 @@ def fo(x):
     return k,o
 def ic(x):
     n,w=x;f=n+('-'+w if w!='regular' else '');open(f'icons/{n}.svg','wb').write(get(f'https://unpkg.com/@phosphor-icons/core@2.1.1/assets/{w}/{f}.svg'));return n
+def google():
+    """Official "G" from Google's sign-in bundle, and Google Sans Medium with only the letters of the button."""
+    import zipfile,urllib.parse as q
+    z=zipfile.ZipFile(io.BytesIO(get('https://developers.google.com/static/identity/images/signin-assets.zip')))
+    n=next(n for n in z.namelist() if 'MACOSX' not in n and 'PNG @4x/Light' in n and 'Show text=No, Shape=Square' in n)
+    Image.open(io.BytesIO(z.read(n))).convert('RGB').crop((36,36,124,124)).save('img/google-g.webp',lossless=True)
+    css=get('https://fonts.googleapis.com/css2?family=Google+Sans:wght@500&text='+q.quote('Вход с Google')).decode()
+    open('fonts/google-sans-button.woff2','wb').write(get(re.search(r'url\((.*?)\)',css)[1]));return css
 with cf.ThreadPoolExecutor(6) as ex:
     print(*ex.map(ph,P.items()),sep='\n')
     print(*ex.map(fo,{'onest':'Onest:wght@100..900','manrope':'Manrope:wght@200..800','literata':'Literata:opsz,wght@7..72,300..800','source':'Source+Sans+3:wght@300..800'}.items()))
-    print(*ex.map(ic,[('play','fill'),('check','bold'),('arrow-right','regular'),('book-open-text','regular'),('clock','regular'),('device-mobile','regular'),('lock-simple','regular'),('caret-right','bold')]))
+    print(*ex.map(ic,[('play','fill'),('check','bold'),('arrow-right','regular'),('book-open-text','regular'),('clock','regular'),('device-mobile','regular'),('lock-simple','regular'),('caret-right','bold'),('copy','regular'),('warning-circle','fill')]))
+google()

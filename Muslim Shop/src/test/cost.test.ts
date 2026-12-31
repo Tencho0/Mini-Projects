@@ -36,8 +36,11 @@ describe('0 €', () => {
   });
 
   it('конфигурацията ползва само услугите, за които сме проверили лимитите', () => {
-    const keys = [...config.matchAll(/^ {2}"([^"]+)":/gm)].map((m) => m[1]);
-    const allowed = ['$schema', 'name', 'account_id', 'main', 'compatibility_date', 'workers_dev', 'preview_urls', 'assets', 'd1_databases', 'r2_buckets', 'vars', 'observability', 'triggers'];
-    expect(keys.filter((k) => !allowed.includes(k!))).toEqual([]);
+    const parsed = JSON.parse(config.replace(/("(?:[^"\\]|\\.)*")|\/\/.*$/gm, (_, s) => s ?? '')) as { env: Record<string, object> };
+    const envs = Object.values(parsed.env);
+    expect(envs).toHaveLength(2);
+    const keys = [parsed, ...envs].flatMap((c) => Object.keys(c));
+    const allowed = ['$schema', 'name', 'account_id', 'main', 'compatibility_date', 'workers_dev', 'preview_urls', 'assets', 'd1_databases', 'r2_buckets', 'vars', 'observability', 'triggers', 'env'];
+    expect(keys.filter((k) => !allowed.includes(k))).toEqual([]);
   });
 });

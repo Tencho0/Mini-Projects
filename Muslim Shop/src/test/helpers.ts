@@ -27,10 +27,10 @@ export function token(o: TokenOptions = {}): Promise<string> {
 
 /** Приложение с управляем часовник и състояние на акаунта, но с истинските D1 и R2. */
 export function harness() {
-  const state = { now: NOW, account: { validSince: 0, disabled: false } as Partial<AccountState>, lookupFails: false };
-  const app = createApp({ keys, now: () => state.now, lookup: async (t) => {
+  const state = { now: NOW, account: { validSince: 0, disabled: false } as Partial<AccountState>, lookupFails: false, unlinked: 0, unlinkFails: false };
+  const app = createApp({ keys, now: () => state.now, unlink: async () => { if (state.unlinkFails) throw new Error('down'); state.unlinked++; }, lookup: async (t) => {
     if (state.lookupFails) throw new Error('down');
-    return { validSince: 0, disabled: false, email: String(decodeJwt(t).email), emailVerified: true, googleEmail: String(decodeJwt(t).email), ...state.account };
+    return { validSince: 0, disabled: false, email: String(decodeJwt(t).email), emailVerified: true, googleEmail: (decodeJwt(t).firebase as { sign_in_provider: string }).sign_in_provider === 'google.com' ? String(decodeJwt(t).email) : null, ...state.account };
   } });
   const req = (path: string, init: RequestInit = {}, cookie?: string, vars: Partial<Env> = {}) => {
     const headers = new Headers(init.headers);
@@ -52,7 +52,7 @@ export function harness() {
   return { state, req, signIn, login, form };
 }
 
-const app = createApp({ keys, now: () => NOW, lookup: async () => { throw new Error('тази проба не влиза'); } });
+const app = createApp({ keys, now: () => NOW, lookup: async () => { throw new Error('тази проба не влиза'); }, unlink: async () => {} });
 
 export const req = (path: string, init: RequestInit = {}, vars: Partial<Env> = {}) =>
   Promise.resolve(app.request(ORIGIN + path, init, { ...env, ...vars }));

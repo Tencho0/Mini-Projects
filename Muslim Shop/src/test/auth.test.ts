@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { lookupAccount } from '../worker/lib/firebase-token';
+import { lookupAccount, unlinkGoogle } from '../worker/lib/firebase-token';
 import { resolveCustomer } from '../worker/domain/customers';
 import { safeNext } from '../worker/lib/safe-next';
 import { NOW, ORIGIN, attacker, harness, seed, token } from './helpers';
@@ -191,7 +191,19 @@ describe('чужд Google профил, свързан към акаунта (FR
     h.state.account = { googleEmail: 'kradets@example.com' };
     const res = await h.signIn(await token({ provider: 'google.com', googleId: '6666' }));
     expect([res.status, await res.json()]).toEqual([403, { error: 'google' }]);
-    expect((await h.signIn(await token({ provider: 'password', googleId: '6666' }))).status).toBe(204);
+    expect(h.state.unlinked).toBe(0);
+    // Собственикът влиза с парола: чуждият профил се маха, иначе с него пак може да се смени паролата.
+    h.state.unlinkFails = true;
+    expect((await h.signIn(await token())).status).toBe(503);
+    h.state.unlinkFails = false;
+    expect([(await h.signIn(await token())).status, h.state.unlinked]).toEqual([204, 1]);
+    h.state.account = { googleEmail: 'ana@example.com' };
+    expect([(await h.signIn(await token())).status, h.state.unlinked]).toEqual([204, 1]);
+  });
+  it('администраторът влиза с Google и когато имейлът на акаунта му е друг', async () => {
+    const h = harness(); h.state.account = { googleEmail: 'lichen@example.com' };
+    const c = await h.login({ uid: 'uid-admin', email: 'admin@example.com', provider: 'google.com', googleId: '1000' });
+    expect((await h.req('/admin/potrebiteli', {}, c)).status).toBe(200);
   });
   it('акаунт, който по-рано е чакал потвърждение във Firebase, не влиза', async () => {
     const h = harness(); h.state.account = { emailVerified: false };
@@ -208,13 +220,20 @@ describe('връзка с Firebase', () => {
     reply({ users: [{ email: 'a@b.bg' }] });
     expect(await lookupAccount('t', 'k')).toEqual({ validSince: 0, disabled: false, email: 'a@b.bg', emailVerified: false, googleEmail: null });
   });
+  it('маха само Google профила', async () => {
+    let sent: unknown;
+    vi.stubGlobal('fetch', async (_u: string, i: RequestInit) => { sent = JSON.parse(String(i.body)); return new Response('{}'); });
+    await unlinkGoogle('t', 'k');
+    expect(sent).toEqual({ idToken: 't', deleteProvider: ['google.com'] });
+    reply({}, 400); await expect(unlinkGoogle('t', 'k')).rejects.toThrow();
+  });
   it('грешка или празен отговор не минава за вход', async () => {
     reply({ error: {} }, 400); await expect(lookupAccount('t', 'k')).rejects.toThrow();
     reply({}); await expect(lookupAccount('t', 'k')).rejects.toThrow();
   });
   it('недостъпните ключове на Google са временен проблем, а не изтекъл вход', async () => {
     const { createApp } = await import('../worker/app');
-    const app = createApp({ keys: async () => { throw new TypeError('fetch failed'); }, now: () => NOW, lookup: async () => { throw new Error(); } });
+    const app = createApp({ keys: async () => { throw new TypeError('fetch failed'); }, now: () => NOW, lookup: async () => { throw new Error(); }, unlink: async () => {} });
     const res = await app.request(`${ORIGIN}/api/sesiya`, { method: 'POST', body: JSON.stringify({ id_token: await token() }), headers: { 'Content-Type': 'application/json', Origin: ORIGIN } }, env);
     expect([res.status, await res.json()]).toEqual([503, { error: 'unavailable' }]);
   });

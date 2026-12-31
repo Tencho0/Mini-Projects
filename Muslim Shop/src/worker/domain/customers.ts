@@ -39,16 +39,17 @@ export const isEmail = (s: string) => s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s
 /**
  * Загубена поща: след ръчна проверка администраторът сменя имейла. Правата, заявките и прогресът остават на същия ред,
  * а firebase_uid се изпразва, за да се свърже с акаунта, с който човекът се регистрира от новия адрес.
+ * Със сегашния имейл само маха връзката: акаунтът във Firebase е бил изтрит и човекът се е регистрирал отново.
  */
-export async function moveToEmail(db: D1Database, id: number, email: string): Promise<'ok' | 'missing' | 'taken' | 'same'> {
-  const row = await db.prepare('SELECT email FROM customers WHERE id = ?').bind(id).first<{ email: string }>();
+export async function moveToEmail(db: D1Database, id: number, email: string): Promise<'ok' | 'relinked' | 'missing' | 'taken' | 'same'> {
+  const row = await db.prepare('SELECT email, firebase_uid FROM customers WHERE id = ?').bind(id).first<{ email: string; firebase_uid: string | null }>();
   if (!row) return 'missing';
-  if (row.email === email) return 'same';
+  if (row.email === email && row.firebase_uid === null) return 'same';
   const [moved] = await db.batch([
     db.prepare('UPDATE OR IGNORE customers SET email = ?, firebase_uid = NULL WHERE id = ?').bind(email, id),
     db.prepare('DELETE FROM sessions WHERE customer_id = ?1 AND EXISTS (SELECT 1 FROM customers WHERE id = ?1 AND email = ?2)').bind(id, email),
   ]);
-  return moved!.meta.changes > 0 ? 'ok' : 'taken';
+  return moved!.meta.changes === 0 ? 'taken' : row.email === email ? 'relinked' : 'ok';
 }
 
 /** Маха личните данни. Права, сесии и прогрес падат с реда. Остават кодът, сумата и датите на заявките. */

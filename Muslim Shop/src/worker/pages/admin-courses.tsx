@@ -49,7 +49,8 @@ const LessonRow: FC<{ c: AdminCourse; l: AdminLesson; n: number; now: number; op
     <li class="les2"><details id={`urok-${l.id}`} open={!!opened}>
       <summary><span class="n">{n}</span><span><b>{name}</b><State l={l} now={now} /></span><span class="act"><span class="o">Промени</span><span class="c">Затвори</span></span></summary>
       {opened?.done && <p class="good" role="status">{opened.done}</p>}
-      {l.published && l.notifiedAt !== null && <div class="warnb note2"><b>Имейл до купилите</b>Изпратен на {date(l.notifiedAt, now)}.</div>}
+      {l.published && l.notifiedAt !== null && <div class="warnb note2"><b>Имейл до купилите</b>Отбелязан като изпратен на {date(l.notifiedAt, now)}.
+        {letter && <details><summary>Покажи имейла пак</summary><Mail letter={letter} id={l.id} /></details>}</div>}
       {l.published && l.notifiedAt === null && c.published && c.people > 0 && <div class="warnb note2">
         <b>Имейл до купилите: още не е изпратен</b>{people(c.people)} с достъп, адресите са в скрито копие.
         {letter ? <Mail letter={letter} id={l.id} /> : <p><a class="btn" href={openUrl(l.id)}>Подготви имейла</a></p>}
@@ -58,7 +59,7 @@ const LessonRow: FC<{ c: AdminCourse; l: AdminLesson; n: number; now: number; op
           <button class="btn alt">Отбележи като изпратен</button>
         </form>
       </div>}
-      <form method="post" action={`/admin/lessons/${l.id}`}>
+      <form method="post" action={`/admin/lessons/${l.id}`}><input type="hidden" name="was" value={l.published ? 'published' : 'upcoming'} />
         <div class="f"><label for={sid}>Състояние</label>
           <span class="hint" id={`${sid}-h`}>{l.published ? 'Ако го върнете на „Предстоящ“, спира да се гледа веднага.'
             : `„Излязъл“ отваря урока веднага за ${l.isFree ? 'всички' : 'всички купили'}.`}</span>

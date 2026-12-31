@@ -1,6 +1,6 @@
-export interface Order { code: string; course: string; amountCents: number; status: string; createdAt: number; expiresAt: number }
+export interface Order { id: number; code: string; course: string; amountCents: number; status: string; createdAt: number; expiresAt: number }
 export interface Right {
-  id: number; courseId: number; course: string; order: string | null; reason: string; grantedBy: string; grantedAt: number;
+  id: number; courseId: number; course: string; orderId: number | null; order: string | null; reason: string; grantedBy: string; grantedAt: number;
   revokedBy: string | null; revokedAt: number | null; revokeReason: string | null;
 }
 export interface Person { id: number; email: string; firebaseUid: string | null; createdAt: number; lastLoginAt: number | null; hasRight: boolean }
@@ -8,22 +8,22 @@ export interface Person { id: number; email: string; firebaseUid: string | null;
 /** Само заявките на този човек: номерът идва от сесията, никога от адреса. */
 export async function ordersOf(db: D1Database, customerId: number): Promise<Order[]> {
   const { results } = await db.prepare(
-    `SELECT o.code, c.title AS course, o.amount_cents, o.status, o.created_at, o.expires_at
+    `SELECT o.id, o.code, c.title AS course, o.amount_cents, o.status, o.created_at, o.expires_at
        FROM orders o JOIN courses c ON c.id = o.course_id WHERE o.customer_id = ? ORDER BY o.created_at DESC, o.id DESC`,
-  ).bind(customerId).all<{ code: string; course: string; amount_cents: number; status: string; created_at: number; expires_at: number }>();
-  return results.map((o) => ({ code: o.code, course: o.course, amountCents: o.amount_cents, status: o.status, createdAt: o.created_at, expiresAt: o.expires_at }));
+  ).bind(customerId).all<{ id: number; code: string; course: string; amount_cents: number; status: string; created_at: number; expires_at: number }>();
+  return results.map((o) => ({ id: o.id, code: o.code, course: o.course, amountCents: o.amount_cents, status: o.status, createdAt: o.created_at, expiresAt: o.expires_at }));
 }
 
 export async function rightsOf(db: D1Database, customerId: number): Promise<Right[]> {
   const { results } = await db.prepare(
-    `SELECT e.id, e.course_id, c.title AS course, o.code, e.reason, e.granted_by, e.granted_at, e.revoked_by, e.revoked_at, e.revoke_reason
+    `SELECT e.id, e.course_id, c.title AS course, e.order_id, o.code, e.reason, e.granted_by, e.granted_at, e.revoked_by, e.revoked_at, e.revoke_reason
        FROM entitlements e JOIN courses c ON c.id = e.course_id LEFT JOIN orders o ON o.id = e.order_id WHERE e.customer_id = ? ORDER BY e.granted_at DESC, e.id DESC`,
   ).bind(customerId).all<{
-    id: number; course_id: number; course: string; code: string | null; reason: string; granted_by: string; granted_at: number;
+    id: number; course_id: number; course: string; order_id: number | null; code: string | null; reason: string; granted_by: string; granted_at: number;
     revoked_by: string | null; revoked_at: number | null; revoke_reason: string | null;
   }>();
   return results.map((r) => ({
-    id: r.id, courseId: r.course_id, course: r.course, order: r.code, reason: r.reason, grantedBy: r.granted_by, grantedAt: r.granted_at,
+    id: r.id, courseId: r.course_id, course: r.course, orderId: r.order_id, order: r.code, reason: r.reason, grantedBy: r.granted_by, grantedAt: r.granted_at,
     revokedBy: r.revoked_by, revokedAt: r.revoked_at, revokeReason: r.revoke_reason,
   }));
 }

@@ -3,11 +3,11 @@ import { errors, type JWTVerifyGetKey } from 'jose';
 import type { App, Ctx, Tools } from '../app';
 import { publishedCourses } from '../db/courses';
 import { activeRights, progressOf } from '../db/library';
-import { ordersOf } from '../db/people';
+import { myOrders } from '../db/orders';
 import { EmailConflict, resolveCustomer } from '../domain/customers';
 import { myCourses } from '../domain/library';
 import { detectApp } from '../lib/embedded';
-import { verifyFirebaseToken, type AccountLookup, type AccountState, type FirebaseIdentity } from '../lib/firebase-token';
+import { verifyFirebaseToken, type AccountLookup, type AccountState, type FirebaseIdentity, type UnlinkGoogle } from '../lib/firebase-token';
 import { nextFromContinue, safeNext } from '../lib/safe-next';
 import { COOKIE, createSession, endAllSessions, endSession } from '../lib/session';
 import { LoginPage, type LinkKind, type Start } from '../pages/login';
@@ -17,7 +17,7 @@ import { Profile } from '../pages/profile';
 const LOGIN_MAX_AGE_S = 300;
 const LINKS: readonly LinkKind[] = ['verifyEmail', 'verifyAndChangeEmail', 'recoverEmail', 'resetPassword'];
 
-export function accountRoutes(app: App, { render, site, now, readJson, withFree }: Tools, { keys, lookup }: { keys: JWTVerifyGetKey; lookup: AccountLookup }) {
+export function accountRoutes(app: App, { render, site, now, readJson, withFree }: Tools, { keys, lookup, unlink }: { keys: JWTVerifyGetKey; lookup: AccountLookup; unlink: UnlinkGoogle }) {
   const login = (c: Ctx, start: Start, link: LinkKind | null, next: string) => render(c,
     <LoginPage site={site(c)} start={start} link={link} next={next} embedded={detectApp(c.req.header('User-Agent')) !== 'other'} open={c.env.REGISTRATION_OPEN === '1'} />);
 
@@ -62,8 +62,14 @@ export function accountRoutes(app: App, { render, site, now, readJson, withFree 
     }
     if (account.disabled || who.authTime < account.validSince || !account.emailVerified || account.email !== who.email) return c.json({ error: 'stale' }, 401);
 
-    // Който е знаел паролата, може да е свързал своя Google профил. Той остава и след нова парола, затова не го пускаме.
-    if (who.provider === 'google.com' && account.googleEmail !== account.email) return c.json({ error: 'google' }, 403);
+    // Само по номера на Google акаунта. Имейлът не стига: към него може да се свърже чужд Google профил.
+    const isAdmin = !!c.env.ADMIN_GOOGLE_ID && who.googleId === c.env.ADMIN_GOOGLE_ID;
+    // Който е знаел паролата, може да е свързал своя Google профил. Firebase го пази и след нова парола, а с него може
+    // пак да се сменят паролата и имейлът. Затова не го пускаме, а при вход с парола го махаме.
+    if (!isAdmin && who.provider === 'google.com' && account.googleEmail !== account.email) return c.json({ error: 'google' }, 403);
+    if (who.provider === 'password' && account.googleEmail !== null && account.googleEmail !== account.email) {
+      try { await unlink(body.id_token, c.env.FIREBASE_API_KEY); } catch { return c.json({ error: 'unavailable' }, 503); }
+    }
 
     let customer: { id: number; emailChanged: boolean };
     try {
@@ -72,8 +78,6 @@ export function accountRoutes(app: App, { render, site, now, readJson, withFree 
       if (e instanceof EmailConflict) return c.json({ error: 'conflict' }, 409);
       throw e;
     }
-    // Само по номера на Google акаунта. Имейлът не стига: към него може да се свърже чужд Google профил.
-    const isAdmin = !!c.env.ADMIN_GOOGLE_ID && who.googleId === c.env.ADMIN_GOOGLE_ID;
     // Първоначална настройка: показва номера на поканен човек в пробната среда, за да се запише като тайна.
     if (!c.env.ADMIN_GOOGLE_ID && c.env.STAGE !== 'production' && who.googleId && invited.includes(who.email)) console.log(JSON.stringify({ google_id: who.googleId }));
     const s = await createSession(c.env.DB, {
@@ -96,7 +100,7 @@ export function accountRoutes(app: App, { render, site, now, readJson, withFree 
   app.get('/profil', async (c) => {
     const me = c.get('session');
     if (!me) return c.redirect('/vhod?next=%2Fprofil', 303);
-    const [orders, course, courses, rights, progress] = await Promise.all([ordersOf(c.env.DB, me.customerId), withFree(c),
+    const [orders, course, courses, rights, progress] = await Promise.all([myOrders(c.env.DB, me.customerId, now()), withFree(c),
       publishedCourses(c.env.DB), activeRights(c.env.DB, me.customerId), progressOf(c.env.DB, me.customerId)]);
     const [mine] = myCourses(courses, rights, progress, now());
     return render(c, <Profile site={site(c)} me={me} orders={orders} course={course} mine={mine} now={now()} />);

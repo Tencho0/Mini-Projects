@@ -4,7 +4,7 @@ import { date, price } from '../lib/text';
 import { BRAND, type Site } from '../ui/layout';
 import { Fold } from '../ui/form';
 import { Shell, type Notice } from '../ui/admin';
-import { ORDER_STATUS } from './profile';
+import { ORDERS, STATE } from './admin-orders';
 
 /** me: имейлът на влезлия администратор. */
 export interface Detail { person: Person; orders: Order[]; rights: Right[]; courses: CourseName[]; notice: Notice; me: string }
@@ -40,11 +40,11 @@ const One: FC<{ site: Site; d: Detail; q: string; now: number }> = ({ site, d: {
       {p.firebaseUid === null && <p class="warnb gap">Имейлът е сменен. Чакаме човекът да се регистрира с новия адрес.</p>}
     </div>
     <div class="pan"><h3>Заявки</h3>
-      {orders.length ? <ul class="log" role="list">{orders.map((o) => <li><span>{date(o.createdAt, now)}</span><b>{o.code}, {o.course}, {price(o.amountCents)}: {ORDER_STATUS[o.status]?.text}</b></li>)}</ul> : <p>Няма заявки.</p>}
+      {orders.length ? <ul class="log" role="list">{orders.map((o) => <li><span>{date(o.createdAt, now)}</span><b><a class="lk" href={`${ORDERS}/${o.id}`}>{o.code}</a>, {o.course}, {price(o.amountCents)}: {STATE[o.status]?.text}</b></li>)}</ul> : <p>Няма заявки.</p>}
     </div>
     <div class="pan"><h3>Достъп</h3>
       {active.map((r) => <div class="gap">
-        <p class="cut"><b>{r.course}</b><br />{how(r)}, даден {by(r.grantedBy)} на {date(r.grantedAt, now)}. Причина: {r.reason}</p>
+        <p class="cut"><b>{r.course}</b><br />{r.orderId ? <>По заявка <a class="lk" href={`${ORDERS}/${r.orderId}`}>{r.order}</a></> : 'Без покупка'}, даден {by(r.grantedBy)} на {date(r.grantedAt, now)}. Причина: {r.reason}</p>
         <ul class="set" role="list"><Fold title="Отнемане на достъпа" note={r.order ? 'Заявката остава платена' : 'Само за този курс'} open="Отнеми">
           <p>Човекът спира да вижда курса веднага. Историята се пази.</p>
           <form method="post" action={act(`dostap/${r.id}/otnemi`)}><Reason id={`rr${r.id}`} /><button class="btn">Отнеми достъпа</button></form>
@@ -66,11 +66,12 @@ const One: FC<{ site: Site; d: Detail; q: string; now: number }> = ({ site, d: {
           <p>Човекът влиза отново с паролата си. Курсовете остават.</p>
           <form method="post" action={act('izhod')}><button class="btn">Прекрати всички входове</button></form>
         </Fold>
-        <Fold title="Смяна на имейла" note="Само ако няма достъп до старата си поща" open="Смени">
+        <Fold title="Смяна на имейла" note="Няма достъп до старата си поща или входът му отказва" open="Смени">
           <p class="warnb">Първо сверете кода и час или номер на превода. После пишете на стария адрес и изчакайте 3 дни.</p>
           <div class="mailbox"><b>Искане за смяна на имейла</b>{`\n${letter}`}</div>
           <p class="gap"><a class="btn alt" href={`mailto:${p.email}?subject=${encodeURIComponent('Искане за смяна на имейла')}&body=${encodeURIComponent(letter)}`}>Пиши на стария адрес</a></p>
           {p.firebaseUid !== null && <p>Запишете си номера на стария акаунт във Firebase: <b class="uid">{p.firebaseUid}</b>. След смяната го изтрийте оттам. Номерът вече няма да се вижда тук.</p>}
+          <p>Ако при вход му пише „Имейлът е свързан с друг акаунт“, напишете сегашния му имейл. Махаме само връзката със стария вход.</p>
           <form method="post" action={act('imeil')}>
             <div class="f"><label for="en">Нов имейл</label><input id="en" name="email" type="email" required autocomplete="off" /></div>
             <div class="ch"><input type="checkbox" id="ec" name="checked" value="1" required /><label for="ec">Сверих данните и минаха 3 дни без възражение</label></div>
@@ -85,7 +86,7 @@ const One: FC<{ site: Site; d: Detail; q: string; now: number }> = ({ site, d: {
             : <>Търсете по номера <b class="uid">{p.firebaseUid}</b>, а не по имейла: там имейлът може да е друг.</>} Ако акаунтът остане там, човекът може да влезе пак и да се появи отново.</p>
           <form method="post" action={act('iztrii')}>
             <div class="f"><label for="xe">За потвърждение напишете имейла на човека</label><input id="xe" name="email" type="email" required autocomplete="off" /></div>
-            <div class="ch"><input type="checkbox" id="xf" name="firebase" value="1" required /><label for="xf">Проверих във Firebase и акаунта там вече го няма</label></div>
+            <div class="ch"><input type="checkbox" id="xf" name="firebase" value="1" required /><label for="xf">Във Firebase акаунта вече го няма или нарочно го оставям</label></div>
             {p.hasRight && <div class="ch"><input type="checkbox" id="xr" name="rights" value="1" required /><label for="xr">Знам, че губи достъпа до купените курсове</label></div>}
             <button class="btn">Изтрий завинаги</button>
           </form>

@@ -9,6 +9,7 @@ export default {
     const app = createApp({
       keys: createLocalJWKSet(JSON.parse(atob(env.JWKS_B64))),
       lookup: async (idToken) => (await fetch(env.FAKE_FIREBASE, { method: 'POST', body: idToken })).json(),
+      unlink: async () => {},
     });
     return app.fetch(req, env, ctx);
   },

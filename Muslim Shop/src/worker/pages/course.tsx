@@ -1,9 +1,11 @@
 import type { FC } from 'hono/jsx';
 import type { Course, Lesson } from '../db/courses';
 import { freeLesson } from '../db/courses';
+import type { MyCourse } from '../domain/library';
 import type { Env } from '../env';
 import { lessonsText, price, splitName, upperFirst } from '../lib/text';
 import { Layout, OurChannel, type Site } from '../ui/layout';
+import { stepButton } from '../ui/library';
 import { CountNote, Cover, Icon, Name, Player, Share, Sources, Stuck, about, courseUrl, dueText, image, lessonUrl } from '../ui/parts';
 
 const Order: FC<{ course: Course; env: Env; owned: boolean }> = ({ course, env, owned }) => owned
@@ -26,8 +28,8 @@ const Q: FC<{ q: string; open?: boolean; children?: unknown }> = ({ q, open, chi
   <details open={open}><summary>{q}<Icon name="caret-right" /></summary><p class="muted">{children}</p></details>
 );
 
-export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: string; source: string | null; owned: boolean }> = ({ site, course: c, now, viewId, source, owned }) => {
-  const free = freeLesson(c);
+export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: string; source: string | null; /** Само при право върху курса. */ mine?: MyCourse }> = ({ site, course: c, now, viewId, source, mine }) => {
+  const free = freeLesson(c), owned = mine !== undefined, my = mine?.lessons.find((l) => l.id === free?.id);
   const total = c.lessons.length;
   const ready = c.lessons.filter((l) => l.published).length;
   const cost = price(c.priceCents);
@@ -43,7 +45,7 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
           <div><h1>{c.title}</h1>
             <p>{upperFirst(lessonsText(total))}{c.subtitle && ` ${c.subtitle.charAt(0).toLowerCase()}${c.subtitle.slice(1)}`}. {free ? 'Гледайте безплатния още сега, без регистрация.' : 'Първият епизод излиза скоро.'}</p></div>
           {free
-            ? <div><Player course={c} lesson={free} label="Пусни безплатния урок" note={`${splitName(free.title).name}, ${about(free)}`} /><Stuck /></div>
+            ? <div><Player course={c} lesson={free} label={my?.startS ? stepButton(my) : 'Пусни безплатния урок'} resumeS={my?.startS} note={`${splitName(free.title).name}, ${about(free)}`} /><Stuck /></div>
             : <div class="player shut"><img src={image(c, 'cover')} alt="" /><div class="c"><b>Първият епизод излиза скоро</b></div></div>}
         </div>
       </section>
@@ -104,7 +106,7 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
             <Q q="Какво става, ако урок закъснее?">Пишем на всички купили причината и новия срок.</Q>
             <Q q="Мога ли да гледам от друг телефон?">{c.salesOpen ? 'Да. Влизате със своя имейл и продължавате оттам, докъдето сте стигнали.' : 'Безплатният урок се гледа от всяко устройство. Когато отворим поръчките, в курса ще влизате със своя имейл от телефон, таблет или компютър.'}</Q>
             <Q q="Как се плаща и кога получавам достъп?">{c.salesOpen ? 'С банков превод. Отваряме курса, щом потвърдим превода.' : 'Поръчките още не са отворени. Ще се плаща с банков превод, а курсът ще се отваря, щом потвърдим превода.'}</Q>
-            <Q q="Мога ли да си върна парите?">Точните условия ще бъдат тук, преди да отворим поръчките.</Q>
+            <Q q="Мога ли да си върна парите?">Отказ от договора се подава <a class="lk" href="/otkaz">онлайн</a>, без вход. Точните условия ще бъдат тук, преди да отворим поръчките.</Q>
             <Share id="adr" />
           </div>
         </div>

@@ -12,7 +12,7 @@ import { cleanSource, forgetView, isViewId, parseEvent, recordEvent } from './do
 import { withProgress } from './domain/library';
 import type { Env } from './env';
 import { detectApp } from './lib/embedded';
-import type { AccountLookup } from './lib/firebase-token';
+import type { AccountLookup, UnlinkGoogle } from './lib/firebase-token';
 import { COOKIE, readSession, type Session } from './lib/session';
 import { videoResponse } from './lib/video-response';
 import { About } from './pages/about';
@@ -25,13 +25,16 @@ import { NotFound, Trouble } from './pages/problem';
 import { accountRoutes } from './routes/account';
 import { adminRoutes } from './routes/admin';
 import { adminCourseRoutes } from './routes/admin-courses';
+import { adminOrderRoutes } from './routes/admin-orders';
+import { adminStatsRoutes } from './routes/admin-stats';
 import { libraryRoutes } from './routes/library';
+import { ordersRoutes } from './routes/orders';
 import { isPublic, type Site } from './ui/layout';
 
 type Types = { Bindings: Env; Variables: { session: Session | null } };
 export type App = Hono<Types>;
 export type Ctx = Context<Types>;
-export interface Deps { keys: JWTVerifyGetKey; lookup: AccountLookup; now?: () => number }
+export interface Deps { keys: JWTVerifyGetKey; lookup: AccountLookup; unlink: UnlinkGoogle; now?: () => number }
 type Status = 200 | 403 | 404 | 409 | 422 | 503;
 /** Общото, което ползват маршрутите в routes/. */
 export interface Tools {
@@ -46,7 +49,7 @@ export interface Tools {
 const LOGIN_PATHS = new Set(['/vhod', '/akaunt']);
 const FIREBASE_API = ['https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com'];
 
-export function createApp({ keys, lookup, now = () => Math.floor(Date.now() / 1000) }: Deps) {
+export function createApp({ keys, lookup, unlink, now = () => Math.floor(Date.now() / 1000) }: Deps) {
   const app: App = new Hono<Types>();
 
   const site = (c: Ctx): Site => {
@@ -99,11 +102,13 @@ export function createApp({ keys, lookup, now = () => Math.floor(Date.now() / 10
     if (!course) return c.notFound();
     const me = c.get('session');
     const owned = me !== null && (await activeRights(c.env.DB, me.customerId)).includes(course.id);
-    return render(c, <CoursePage owned={owned} site={site(c)} course={course} now={now()} {...visit(c)} />);
+    const mine = owned ? withProgress(course, await progressOf(c.env.DB, me.customerId), now()) : undefined;
+    return render(c, <CoursePage mine={mine} site={site(c)} course={course} now={now()} {...visit(c)} />);
   });
 
-  app.get('/kursove/:kurs/:urok', async (c) => {
+  app.get('/kursove/:kurs/:urok', async (c, next) => {
     const { kurs, urok } = c.req.param();
+    if (urok === 'zayavka') return next(); // запазен адрес: routes/orders.tsx
     const viewer = c.get('session');
     const [[course], access] = await Promise.all([publishedCourses(c.env.DB, kurs), findVideo(c.env.DB, kurs, urok, viewer)]);
     const lesson = course?.lessons.find((l) => l.slug === urok);
@@ -156,10 +161,13 @@ export function createApp({ keys, lookup, now = () => Math.floor(Date.now() / 10
   });
 
   const tools: Tools = { render, site, now, readJson, withFree };
-  accountRoutes(app, tools, { keys, lookup });
+  accountRoutes(app, tools, { keys, lookup, unlink });
   libraryRoutes(app, tools);
+  ordersRoutes(app, tools);
   adminRoutes(app, tools);
   adminCourseRoutes(app, tools);
+  adminOrderRoutes(app, tools);
+  adminStatsRoutes(app, tools);
 
   app.get('/robots.txt', (c) => c.text(isPublic(c.env)
     ? `User-agent: *\nDisallow: /api/\nSitemap: ${new URL(c.req.url).origin}/sitemap.xml\n`

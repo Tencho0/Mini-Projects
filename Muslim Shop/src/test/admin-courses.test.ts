@@ -181,7 +181,10 @@ describe('имейл за нов урок (FR-27)', () => {
     h.state.now = NOW + 90; await h.form('/admin/lessons/12/notified', {}, c);
     expect([(await lesson(12))!.notified_at, (await lesson(11))!.notified_at]).toEqual([NOW, null]);
     const html = await (await h.req('/admin/kursove?urok=12', {}, c)).text();
-    expect(html).toContain('Изпратен на 15 януари'); expect(mails(html)).toEqual([]);
+    expect(html).toContain('Отбелязан като изпратен на 15 януари');
+    // Писмото остава достъпно, но сгънато: отбелязаното по грешка не се губи.
+    expect(html).toContain('<summary>Покажи имейла пак</summary>'); expect(mails(html)).toHaveLength(1);
+    expect(html).not.toContain('/admin/lessons/12/notified');
   });
   it('за предстоящ урок не може да се отбележи изпратен имейл', async () => {
     const { h, c } = await admin();
@@ -193,5 +196,28 @@ describe('имейл за нов урок (FR-27)', () => {
     const { h, c } = await admin();
     const [u] = mails(await (await h.req('/admin/kursove?urok=13', {}, c)).text());
     expect(u!.searchParams.get('body')).toContain('вместо до 15 март'); expect(u!.searchParams.get('bcc')).toBe('x@example.com');
+  });
+});
+
+describe('два прозореца и полунощ', () => {
+  it('стар прозорец не връща излязъл урок на „Предстоящ“', async () => {
+    const { h, c } = await admin();
+    const old = { status: 'upcoming', due: '2027-04-01', was: 'upcoming' };
+    expect((await h.form('/admin/lessons/12', old, c)).status).toBe(422);
+    expect((await lesson(12))!.status).toBe('published');
+    expect((await h.form('/admin/lessons/13', old, c)).status).toBe(303);
+  });
+  it('„днес“ е денят в София, а не в UTC', async () => {
+    const { h, c } = await admin();
+    h.state.now = Date.UTC(2027, 0, 15, 22, 30) / 1000; // в София вече е 16 януари, 00:30
+    const cookie = await h.login(GOOGLE);
+    expect((await h.form('/admin/lessons/13', { status: 'upcoming', due: '2027-01-15' }, cookie)).status).toBe(422);
+    expect((await h.form('/admin/lessons/13', { status: 'upcoming', due: '2027-01-16' }, cookie)).status).toBe(303);
+    expect(c).not.toBe(cookie);
+  });
+  it('резултатът от стар адрес не твърди, че спрян урок се гледа', async () => {
+    const { h, c } = await admin();
+    const get = async (id: number, ok: string) => (await h.req(`/admin/kursove?urok=${id}&ok=${ok}`, {}, c)).text();
+    expect(await get(12, 'izlyaz')).toContain('Урокът излезе'); expect(await get(13, 'izlyaz')).not.toContain('Урокът излезе');
   });
 });

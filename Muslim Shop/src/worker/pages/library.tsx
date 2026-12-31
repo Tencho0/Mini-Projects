@@ -1,6 +1,6 @@
 import type { FC } from 'hono/jsx';
 import type { Course } from '../db/courses';
-import type { Order } from '../db/people';
+import type { MyOrder } from '../db/orders';
 import type { MyCourse, MyLesson } from '../domain/library';
 import { lowerFirst, price, upperFirst } from '../lib/text';
 import { Layout, type Site } from '../ui/layout';
@@ -59,7 +59,7 @@ const Path: FC<{ course: MyCourse; index: number; only: boolean; now: number }> 
   );
 };
 
-export const Library: FC<{ site: Site; courses: MyCourse[]; waiting?: Order; suggestion?: Course; now: number }> = ({ site, courses, waiting, suggestion, now }) => (
+export const Library: FC<{ site: Site; courses: MyCourse[]; waiting?: MyOrder; suggestion?: Course; now: number }> = ({ site, courses, waiting, suggestion, now }) => (
   <Layout site={site} title="Моите курсове" here="moite" noindex>
     {courses[0] ? <>
       <Hero course={courses[0]} now={now} />
@@ -69,7 +69,7 @@ export const Library: FC<{ site: Site; courses: MyCourse[]; waiting?: Order; sug
         {waiting ? <>
           <div class="in1"><h1>Чакаме плащането ви</h1><p>Курсът ще се появи тук, щом потвърдим превода. Обикновено до 24 часа.</p></div>
           <div class="card"><h2>{waiting.course}</h2><p class="gap1">Заявка {waiting.code}, {price(waiting.amountCents)}</p>
-            <p class="gap2"><a class="btn" href="/profil">Виж заявката</a></p></div>
+            <p class="gap2"><a class="btn" href={`/zayavka/${waiting.code}`}>Виж заявката</a></p></div>
         </> : <>
           <div class="in1"><h1>Още нямате курсове</h1>
             <p>{suggestion?.lessons.some((l) => l.isFree && l.published) ? 'Започнете с безплатния урок и вижте дали ви харесва как разказваме.' : 'Когато имате курс, ще го намерите тук.'}</p></div>

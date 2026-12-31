@@ -189,9 +189,22 @@ describe('администрация: хора', () => {
     expect(await idOf('ana@example.com')).not.toBe(id);
     expect(await env.DB.prepare('SELECT COUNT(*) n FROM entitlements WHERE customer_id <> ?').bind(id).first('n')).toBe(0);
   });
+  it('изтрит само във Firebase и регистриран пак: сегашният имейл маха старата връзка, а профилът остава', async () => {
+    const { h, ana, admin, id, person } = await two();
+    await right(id);
+    const again = { uid: 'uid-vtori', email: 'ana@example.com' };
+    await expect(h.login(again)).rejects.toThrow('409');
+    expect((await h.form(`${person}/imeil`, { email: 'ana@example.com', checked: '1' }, admin)).headers.get('Location')).toContain('ok=vrazka');
+    expect((await h.req('/profil', {}, ana)).status).toBe(303);
+    // Втори път няма какво да се маха.
+    expect((await h.form(`${person}/imeil`, { email: 'ana@example.com', checked: '1' }, admin)).status).toBe(422);
+    await h.login(again);
+    expect(await idOf('ana@example.com')).toBe(id);
+    await expect(h.login()).rejects.toThrow('409'); // старият вход вече не е на този профил
+  });
   it.each([
     ['без проверка', { email: 'new@example.com' }, 422], ['грешен адрес', { email: 'new', checked: '1' }, 422],
-    ['същият адрес', { email: 'ana@example.com', checked: '1' }, 422], ['зает адрес', { email: 'admin@example.com', checked: '1' }, 409],
+    ['зает адрес', { email: 'admin@example.com', checked: '1' }, 409],
   ])('смяна на имейл, %s: отказ и нищо не се променя', async (_n, data, status) => {
     const { h, ana, admin, person } = await two();
     expect((await h.form(`${person}/imeil`, data as Record<string, string>, admin)).status).toBe(status);

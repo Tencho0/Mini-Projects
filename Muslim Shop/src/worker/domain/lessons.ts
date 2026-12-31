@@ -17,13 +17,14 @@ export type Change = { ok: true; published: boolean; dueAt: number | null; publi
 const no = (field: Field, text: string): Change => ({ ok: false, field, text });
 
 // Датата има различно име според смисъла си: така стара страница не може да запише обещан срок като ден на излизане.
-const FIELDS = ['status', 'due', 'published_on'];
+const FIELDS = ['status', 'due', 'published_on', 'was'];
 
 /** Какво да се запише от формуляра. Всяко друго поле е отказ, а не мълчаливо пропускане. */
 export function readChange(form: Record<string, unknown>, l: AdminLesson, now: number): Change {
   if (Object.entries(form).some(([k, v]) => !FIELDS.includes(k) || typeof v !== 'string')) return no('status', 'Оттук се сменят само датата и състоянието на урока. Нищо не е променено.');
   const { status, due, published_on: on } = form as Record<string, string | undefined>;
   if (status !== 'upcoming' && status !== 'published') return no('status', 'Изберете „Предстоящ“ или „Излязъл“.');
+  if (form.was !== undefined && form.was !== (l.published ? 'published' : 'upcoming')) return no('status', 'Междувременно състоянието на урока е сменено, може би в друг прозорец. Нищо не е променено. Прегледайте го и опитайте пак.');
   const published = status === 'published', today = isoDay(now);
   let { dueAt, publishedAt } = l;
 

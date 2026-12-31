@@ -181,7 +181,7 @@ const tests = {
     const p = await device(); await p.goto(`${BASE}/`);
     const id_token = await fb.token(admin);
     assert.equal(await p.evaluate(async (t) => (await fetch('/api/sesiya', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id_token: t }) })).status, id_token), 204);
-    await p.goto(`${BASE}/admin`); await shot(p, 'admin-spisak');
+    await p.goto(`${BASE}/admin/potrebiteli`); await shot(p, 'admin-spisak');
     await p.fill('#q', 'boris2'); await p.click('text=Търси'); await p.click('.lst a'); await shot(p, 'admin-chovek');
     await p.click('summary:has-text("Смяна на имейла")');
     await p.fill('#en', 'boris3@example.com'); await p.check('#ec'); await p.click('button:has-text("Смени имейла")');

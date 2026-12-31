@@ -22,13 +22,15 @@ export function adminCourseRoutes(app: App, { render, now }: Tools) {
     const course = courses.find((k) => k.lessons.some((l) => l.id === id)), lesson = course?.lessons.find((l) => l.id === id);
     if (!course || !lesson) return render(c, <CoursesPage courses={courses} now={now()} />);
     let letter: Letter | null = null;
-    if (course.published && course.people > 0 && (lesson.published ? lesson.notifiedAt === null : lesson.dueAt !== null)) {
+    if (course.published && course.people > 0 && (lesson.published || lesson.dueAt !== null)) {
       const text = lesson.published
         ? newLessonLetter(course.title, lesson.title, `${new URL(c.req.url).origin}/kursove/${course.slug}/${lesson.slug}`)
         : delayLetter(lesson.title, date(lesson.dueAt!, now()));
       letter = { ...text, emails: await emailsWithRight(c.env.DB, course.id) };
     }
-    return render(c, <CoursesPage courses={courses} now={now()} opened={{ id, letter, ...extra }} />, status);
+    // Стар адрес в историята не бива да твърди, че урокът се гледа, ако после е спрян.
+    const ok = c.req.query('ok'), stale = (ok === 'izlyaz' && !lesson.published) || (ok === 'spryan' && lesson.published);
+    return render(c, <CoursesPage courses={courses} now={now()} opened={{ id, letter, ...extra, ...(stale ? { done: undefined } : {}) }} />, status);
   };
 
   app.get('/admin/kursove', (c) => show(c, Number(c.req.query('urok')), { done: DONE[c.req.query('ok') ?? ''] }));

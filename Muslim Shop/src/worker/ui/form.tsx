@@ -2,18 +2,31 @@ import type { FC, PropsWithChildren } from 'hono/jsx';
 import { Icon } from './parts';
 
 interface FieldProps {
-  id: string; label: string; type: 'email' | 'password'; autocomplete: string; error: string;
-  hint?: string; min?: number; value?: string;
+  id: string; label: string; type: 'email' | 'password' | 'text'; autocomplete: string; error?: string;
+  hint?: string; min?: number; max?: number; value?: string; bad?: boolean; focus?: boolean;
 }
-/** Поле с етикет над него и грешка под него. Показва и скрива грешките client/forms.ts. */
-export const Field: FC<PropsWithChildren<FieldProps>> = ({ id, label, type, autocomplete, error, hint, min, value, children }) => (
+/** Поле с етикет над него и грешка под него. При входа и профила грешките показва client/forms.ts, при другите сървърът (bad). */
+export const Field: FC<PropsWithChildren<FieldProps>> = ({ id, label, type, autocomplete, error, hint, min, max, value, bad, focus, children }) => (
   <div class="f">
     <div class="top2"><label for={id}>{label}</label>{children}</div>
     {hint && <span class="hint" id={`${id}-h`}>{hint}</span>}
-    <input id={id} name={id} type={type} required autocomplete={autocomplete} minlength={min} value={value} aria-describedby={hint ? `${id}-h` : undefined} />
-    <span class="er" id={`${id}-e`} hidden><Icon name="warning-circle" /><span>{error}</span></span>
+    <input id={id} name={id} type={type} required autocomplete={autocomplete} minlength={min} maxlength={max} value={value} autofocus={focus || undefined}
+      aria-invalid={bad ? 'true' : undefined} aria-describedby={[hint && `${id}-h`, bad && `${id}-e`].filter(Boolean).join(' ') || undefined} />
+    <span class="er" id={`${id}-e`} hidden={!bad}><Icon name="warning-circle" /><span>{error}</span></span>
   </div>
 );
+
+/** Отметка с грешка от сървъра. */
+export const Check: FC<PropsWithChildren<{ id: string; checked: boolean; error?: string; focus?: boolean }>> = ({ id, checked, error, focus, children }) => (
+  <div class="ch">
+    <input type="checkbox" id={id} name={id} value="1" required checked={checked} autofocus={focus || undefined}
+      aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-e` : undefined} />
+    <label for={id}>{children}</label>
+    {error && <span class="er" id={`${id}-e`}><Icon name="warning-circle" /><span>{error}</span></span>}
+  </div>
+);
+/** Първото сгрешено поле по реда на страницата: там отива фокусът, и без JavaScript. */
+export const firstBad = (errors: Record<string, string>, order: string[]) => order.find((id) => errors[id]);
 
 export const EMAIL_ERROR = 'Напишете целия имейл, например ime@example.com.';
 export const PASSWORD_HINT = 'Поне 10 знака. Може да е кратко изречение.';

@@ -20,7 +20,8 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   button.hidden = false;
   button.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(what.textContent);
+      await navigator.clipboard.writeText(button.dataset.value ?? what.textContent);
+      said.className = 'skip';
       label.textContent = said.textContent = 'Копирано';
       setTimeout(() => { label.textContent = 'Копирай'; said.textContent = ''; }, 2500);
     } catch {

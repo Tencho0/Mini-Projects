@@ -20,7 +20,7 @@ describe('всяка публична страница', () => {
     expect(headers.get('Content-Security-Policy')).toMatch(/default-src 'none'.*script-src 'self';.*frame-ancestors 'none'/);
     expect(html).not.toMatch(/ style="| on[a-z]+="|<script(?! type="(module" src="\/|application\/ld\+json"))/);
     // Входът и поръчката още не са отворени
-    expect(html).not.toMatch(/href="\/(vhod|profil|moite-kursove|otkaz)|\/zayavka"/);
+    expect(html).not.toMatch(/href="\/(vhod|profil|moite-kursove)|\/zayavka"/);
     expect(html).not.toContain('—');
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);

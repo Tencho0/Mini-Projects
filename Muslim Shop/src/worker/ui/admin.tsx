@@ -3,7 +3,7 @@ import { Icon } from './parts';
 
 export type Notice = { good: boolean; text: string } | null;
 
-const NAV = [['potrebiteli', 'Хора', 'users'], ['kursove', 'Курсове', 'film-strip']] as const;
+const NAV = [['', 'Днес', 'today'], ['zayavki', 'Заявки', 'orders'], ['potrebiteli', 'Хора', 'users'], ['kursove', 'Курсове', 'film-strip'], ['statistika', 'Числа', 'numbers']] as const;
 
 /** Рамката на всички страници под /admin. open: на телефон се вижда само избраното, без списъка. */
 export const Shell: FC<PropsWithChildren<{ title: string; here?: (typeof NAV)[number][0]; open?: boolean }>> = ({ title, here, open, children }) => (
@@ -20,7 +20,7 @@ export const Shell: FC<PropsWithChildren<{ title: string; here?: (typeof NAV)[nu
         <header class="rail">
           <a class="brand" href="/admin">Администрация</a>
           <nav aria-label="Администрация">{NAV.map(([path, name, icon]) =>
-            <a href={`/admin/${path}`} aria-current={here === path ? 'page' : undefined}><Icon name={icon} />{name}</a>)}</nav>
+            <a href={path ? `/admin/${path}` : '/admin'} aria-current={here === path ? 'page' : undefined}><Icon name={icon} />{name}</a>)}</nav>
           <div class="out"><a href="/">Към сайта</a><form method="post" action="/izhod"><button>Изход</button></form></div>
         </header>
         <main id="main" class="work">{children}</main>

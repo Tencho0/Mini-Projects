@@ -1,7 +1,7 @@
 import type { App, Tools } from '../app';
 import { publishedCourses } from '../db/courses';
 import { activeRights, findBooklet, progressOf, saveProgress } from '../db/library';
-import { ordersOf } from '../db/people';
+import { myOrders } from '../db/orders';
 import { canWatch, findVideo } from '../domain/access';
 import { myCourses } from '../domain/library';
 import { BookletMessage, Library } from '../pages/library';
@@ -14,8 +14,8 @@ export function libraryRoutes(app: App, { render, site, now, readJson, withFree 
     const [courses, rights, progress] = await Promise.all([publishedCourses(c.env.DB), activeRights(c.env.DB, me.customerId), progressOf(c.env.DB, me.customerId)]);
     const mine = myCourses(courses, rights, progress, now());
     if (mine.length) return render(c, <Library site={site(c)} courses={mine} now={now()} />);
-    const [orders, course] = await Promise.all([ordersOf(c.env.DB, me.customerId), withFree(c)]);
-    const waiting = orders.find((o) => o.status === 'awaiting_payment' && o.expiresAt > now());
+    const [orders, course] = await Promise.all([myOrders(c.env.DB, me.customerId, now()), withFree(c)]);
+    const waiting = orders.find((o) => o.state === 'waiting');
     return render(c, <Library site={site(c)} courses={[]} waiting={waiting} suggestion={course} now={now()} />);
   });
 

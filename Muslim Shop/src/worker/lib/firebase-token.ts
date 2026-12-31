@@ -47,6 +47,15 @@ export interface AccountState { validSince: number; disabled: boolean; email: st
   googleEmail: string | null }
 export type AccountLookup = (idToken: string, apiKey: string) => Promise<AccountState>;
 
+export type UnlinkGoogle = (idToken: string, apiKey: string) => Promise<void>;
+/** Маха свързания Google профил от акаунта. */
+export const unlinkGoogle: UnlinkGoogle = async (idToken, apiKey) => {
+  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:update?key=${encodeURIComponent(apiKey)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, deleteProvider: ['google.com'] }),
+  });
+  if (!res.ok) throw new Error(`accounts:update ${res.status}`);
+};
+
 /** Състоянието на акаунта във Firebase. validSince се мести напред при смяна на парола. */
 export const lookupAccount: AccountLookup = async (idToken, apiKey) => {
   const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`, {

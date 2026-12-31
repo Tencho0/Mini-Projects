@@ -9,6 +9,7 @@ import { Refused, type Notice } from '../ui/admin';
 const PEOPLE = '/admin/potrebiteli';
 const DONE: Record<string, string> = {
   izhod: 'Всички входове са прекратени.',
+  vrazka: 'Старата връзка с Firebase е махната и всички устройства са излезли. Човекът влиза с акаунта, който има сега с този имейл. Курсовете и прогресът му са запазени.',
   imeil: 'Имейлът е сменен и всички устройства са излезли. Пишете на човека да се регистрира с новия адрес. Курсовете и прогресът му ще го чакат. Накрая изтрийте стария му акаунт и от Firebase: с него още може да се влезе, но като нов човек без курсове.',
   iztrit: 'Акаунтът е изтрит.',
   dostap: 'Достъпът е даден.',
@@ -41,7 +42,6 @@ export function adminRoutes(app: App, { render, site, now }: Tools) {
   /** Следа в логовете: кое действие и за кой номер, без имейл. */
   const trace = (action: string, customer: number) => console.log(JSON.stringify({ admin: action, customer }));
 
-  app.get('/admin', (c) => c.redirect(PEOPLE, 303)); // „Днес“ идва със заявките в етап 5
   app.get(PEOPLE, (c) => people(c, null, good(c)));
   app.get(`${PEOPLE}/:id{[0-9]+}`, (c) => people(c, idOf(c), good(c)));
 
@@ -86,10 +86,10 @@ export function adminRoutes(app: App, { render, site, now }: Tools) {
     if (f.checked !== '1') return say(c, id, 422, 'Имейлът се сменя едва след проверката и изчакването.');
     const result = await moveToEmail(c.env.DB, id, email);
     if (result === 'missing') return c.notFound();
-    if (result === 'same') return say(c, id, 422, 'Това е сегашният имейл на този човек.');
-    if (result === 'taken') return say(c, id, 409, 'С този адрес вече има друг акаунт. Ако е празен и е на същия човек, първо го изтрийте от тази администрация. Във Firebase го оставете: с него човекът ще влезе в стария си профил.');
+    if (result === 'same') return say(c, id, 422, 'Това е сегашният имейл и не е свързан с никой вход. Човекът просто влиза или се регистрира с него.');
+    if (result === 'taken') return say(c, id, 409, 'С този адрес вече има друг акаунт. Ако е празен и е на същия човек, първо го изтрийте от тази администрация. Във Firebase го оставете: с него човекът ще влезе в стария си профил. После опитайте пак.');
     trace('email', id);
-    return c.redirect(`${PEOPLE}/${id}?ok=imeil`, 303);
+    return c.redirect(`${PEOPLE}/${id}?ok=${result === 'ok' ? 'imeil' : 'vrazka'}`, 303);
   });
 
   app.post(`${PEOPLE}/:id{[0-9]+}/iztrii`, async (c) => {

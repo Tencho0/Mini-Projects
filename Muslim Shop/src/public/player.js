@@ -8,7 +8,7 @@ if (box) {
   const count = (name, extra) => { if (free) send(name, { lesson_id: lesson, ...extra }); };
   let { save } = box.dataset; // само при право върху курса
   const from = Number(box.dataset.start ?? 0);
-  let stall, last = from, resumeAt = from || null, saved = from, savedAt = 0;
+  let stall, last = from, resumeAt = from || null, saved = from, savedAt = 0, tries = 0, hiddenAt = 0;
   const before = []; // load() нулира video.played, затова пазим изгледаното преди него
 
   v.controls = false;
@@ -34,14 +34,25 @@ if (box) {
     savedAt = performance.now();
     const again = () => { saved = null; }; // следващата пауза или 30 секунди опитват пак
     fetch(save, { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ position_s: at }) })
-      .then((r) => { if (r.status === 401 || r.status === 403) save = undefined; else if (!r.ok) again(); }, again);
+      .then((r) => { if (refused(r)) location.reload(); else if (!r.ok) again(); }, again);
+  }
+  /** Входът е изтекъл или достъпът е спрян. Презаредената страница го обяснява, а „Връзката прекъсна“ би подвело. */
+  const refused = (r) => r.status === 401 || r.status === 403;
+  /** Safari понякога пренебрегва първото превъртане. Докато не сме на мястото, нищо не се записва върху него. */
+  function toPlace() {
+    if (resumeAt === null) return;
+    if (Math.abs(v.currentTime - resumeAt) < 2 || tries++ >= 6) resumeAt = null; else v.currentTime = resumeAt;
   }
   const watch = () => { clearTimeout(stall); if (!v.paused) stall = setTimeout(fail, 15000); };
 
   play.addEventListener('click', () => { play.hidden = true; v.controls = true; v.focus(); watch(); start(); });
-  v.addEventListener('play', () => { play.hidden = true; v.controls = true; watch(); });
+  v.addEventListener('play', () => { savedAt = performance.now(); play.hidden = true; v.controls = true; watch(); });
   v.addEventListener('pause', () => { clearTimeout(stall); keep(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = performance.now(); keep(); return; }
+    // След дълго отсъствие човекът може да е гледал на друго устройство: взимаме новото място, вместо да го презапишем.
+    if (save && v.paused && performance.now() - hiddenAt > 300000) location.reload();
+  });
   v.addEventListener('waiting', watch);
   v.addEventListener('stalled', () => { if (v.readyState < 3) watch(); });
   v.addEventListener('error', fail);
@@ -51,13 +62,14 @@ if (box) {
     v.controls = true;
     count('free_started');
   });
-  v.addEventListener('loadedmetadata', () => { if (resumeAt !== null) { v.currentTime = resumeAt; resumeAt = null; } });
+  for (const e of ['loadedmetadata', 'loadeddata', 'seeked', 'playing']) v.addEventListener(e, toPlace);
 
   // При превъртане без мрежа timeupdate не идва, а човекът вече е избрал новото място.
   v.addEventListener('seeking', () => { if (resumeAt === null) last = v.currentTime; });
 
   const played = () => Array.from({ length: v.played.length }, (_, i) => [v.played.start(i), v.played.end(i)]);
   v.addEventListener('timeupdate', () => {
+    toPlace();
     if (resumeAt !== null) return;
     if (v.currentTime > 0) last = v.currentTime;
     if (!v.paused && v.readyState >= 3) clearTimeout(stall);
@@ -69,8 +81,10 @@ if (box) {
   });
 
   document.getElementById('retry').addEventListener('click', () => {
+    fetch(v.src, { method: 'HEAD' }).then((r) => { if (refused(r)) location.reload(); }, () => {});
     before.push(...played());
     resumeAt = last;
+    tries = 0;
     broke.hidden = true;
     v.controls = true;
     v.load();

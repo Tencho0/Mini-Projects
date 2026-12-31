@@ -190,8 +190,21 @@ describe('страници', () => {
     expect(mid).toContain('Предишен урок: Първи'); expect(mid).toContain('Излиза до 15 март. Ще получите имейл.');
     expect((await a.html('/profil')).html).toMatch(/Продължете с.*Продължи от 04:12/s);
     await a.save('a/vtori', { position_s: 560 }); await a.save('a/vtori', { position_s: 300 });
+    // Веднъж догледан остава „Гледан“, но и при второ гледане помни мястото.
+    expect((await a.html('/kursove/a/vtori')).html).toContain('data-start="300"');
+    await a.save('a/vtori', { position_s: 560 });
     const done = (await a.html('/kursove/a/vtori')).html;
     expect(done).not.toContain('data-start'); expect(done).toContain('Гледай пак');
+  });
+  it('отдавна изоставен урок не измества следващия', async () => {
+    const a = await ana(1);
+    await env.DB.prepare("UPDATE lessons SET status = 'published', published_at = 1 WHERE id = 13").run();
+    await a.save('a/parvi', { position_s: 20 });
+    await env.DB.prepare('UPDATE progress SET updated_at = 1').run();
+    await a.save('a/vtori', { position_s: 600 });
+    expect((await a.html('/moite-kursove')).html).toMatch(/<h1>Следва\s*Трети/);
+    await a.save('a/treti', { position_s: 600 });
+    expect((await a.html('/moite-kursove')).html).toContain('Продължете с');
   });
   it('само безплатният е готов: пише кога излиза първият платен', async () => {
     await env.DB.prepare("UPDATE lessons SET status = 'upcoming', due_at = ? WHERE id = 12").bind(Date.UTC(2027, 1, 20, 12) / 1000).run();

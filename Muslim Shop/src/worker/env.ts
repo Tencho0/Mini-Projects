@@ -3,6 +3,9 @@ export interface Env {
   MEDIA: R2Bucket;
   STAGE: string;
   CONTACT_EMAIL: string;
+  /** Данни за превода. Истинските се слагат като тайни, защото хранилището е публично. */
+  PAYEE_NAME: string;
+  IBAN: string;
   TIKTOK_URL: string;
   FACEBOOK_URL: string;
   YOUTUBE_URL: string;

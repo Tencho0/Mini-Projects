@@ -2223,3 +2223,43 @@ progress.bar::-moz-progress-bar {
     min-width: 0;
   }
 }
+
+/* заявка и отказ от договора */
+.tr .as {
+  display: contents;
+}
+/* при едър текст бутонът слиза под стойността, вместо да я свива до една буква на ред */
+.tr > div {
+  display: flex;
+  flex-wrap: wrap;
+}
+.tr dt,
+.tr small {
+  flex: 0 0 100%;
+}
+.tr .v {
+  flex: 1 1 7.5rem;
+}
+.any {
+  overflow-wrap: anywhere;
+}
+.pay .ch {
+  padding-block: 9px;
+}
+.wd form {
+  max-width: 460px;
+}
+.wd form .btn {
+  justify-self: start;
+}
+.wd .tr {
+  margin-top: 20px;
+}
+.wd .note {
+  margin-top: 20px;
+}
+@media (max-width: 560px) {
+  .wd .btn {
+    width: 100%;
+  }
+}

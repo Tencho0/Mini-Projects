@@ -112,6 +112,25 @@ const tests = {
     await page.reload(); await page.getByText('Гледай пак').waitFor();
     await page.click('#play'); await plays(page, 0.2); assert.ok(await time(page) < 5);
   },
+  async 'браузър, който пренебрегва първото превъртане (Safari), пак стига до мястото и не го презаписва'() {
+    const { page, saves } = await device('ana'); await page.goto(`${BASE}/kursove/${COURSE}/idris`);
+    const from = Number(await page.getAttribute('#player', 'data-start')); assert.ok(from >= 10);
+    await page.evaluate(() => {
+      const real = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime'); let skip = 2;
+      Object.defineProperty(document.querySelector('video'), 'currentTime', { get() { return real.get.call(this); }, set(x) { if (skip-- <= 0) real.set.call(this, x); } });
+    });
+    await page.click('#play'); await plays(page, from - 1); await pause(page); await new Promise((r) => setTimeout(r, 300));
+    assert.ok(saves.every((s) => s >= from - 1), `записа ${saves}, а мястото беше ${from}`);
+  },
+  async 'изтекъл вход: страницата обяснява, вместо да твърди, че връзката е прекъснала'() {
+    const { page } = await device('ana'); await page.goto(URL_NUH);
+    await page.context().clearCookies();
+    await page.click('#play'); await page.locator('#broke').waitFor(); await page.click('#retry');
+    await page.getByText('Този урок е част от курса').waitFor();
+    const b = await device('ana'); await b.page.goto(URL_NUH); await b.page.click('#play'); await plays(b.page, 1);
+    await b.page.context().clearCookies(); await pause(b.page);
+    await b.page.getByText('Този урок е част от курса').waitFor();
+  },
   async 'посетител: безплатният урок тръгва и не пипа прогреса'() {
     const { page, saves } = await device(null); await page.goto(`${BASE}/kursove/${COURSE}/adem`);
     await page.click('#play'); await plays(page, 0.5); await pause(page);

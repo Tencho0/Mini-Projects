@@ -1,0 +1,25 @@
+{
+  "name": "muslim-shop-poc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:login": "esbuild client/login.ts --bundle --minify --format=esm --target=es2022 --outfile=public/login.js",
+    "dev": "npm run build:login && wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "upload": "node scripts/upload-video.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "hono": "^5.0.7",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

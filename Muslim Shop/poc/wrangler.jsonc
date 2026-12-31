@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Proof of Concept. Само тестови данни. Не е production.
+  "name": "istorii-poc",
+  "main": "src/index.tsx",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "istorii-poc", "database_id": "local-only", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "istorii-poc-media", "jurisdiction": "eu" }
+  ],
+  "vars": {
+    "FIREBASE_PROJECT_ID": "replace-me",
+    "FIREBASE_API_KEY": "replace-me",
+    // "0": сесия получават само адресите в тайната TEST_EMAILS
+    "REGISTRATION_OPEN": "0"
+  },
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}

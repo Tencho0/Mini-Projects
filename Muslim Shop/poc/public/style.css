@@ -1,0 +1,7 @@
+*{box-sizing:border-box}body{margin:0;font:1.125rem/1.6 system-ui,sans-serif;color:#1d2421;background:#faf8f3}
+main{max-width:42rem;margin:auto;padding:1rem}.note{margin:0;padding:.5rem 1rem;background:#ecd9a0;text-align:center}
+video{width:100%;height:auto;background:#223a33}label{display:block;margin:.75rem 0}label.row{display:flex;gap:.5rem;align-items:center}
+input:not([type=checkbox]){display:block;width:100%;padding:.7rem;font:inherit;border:1px solid #6a756f;border-radius:.4rem}
+input[type=checkbox]{width:1.5rem;height:1.5rem}fieldset{border:0;padding:0;margin:0}
+button{min-height:44px;padding:.5rem 1rem;font:inherit;border:1px solid #1f5a49;border-radius:.4rem;background:#1f5a49;color:#fff}
+button:disabled{opacity:.6}nav button,#google{background:transparent;color:#1f5a49;margin:.5rem .25rem 0 0}a{color:#1f5a49}

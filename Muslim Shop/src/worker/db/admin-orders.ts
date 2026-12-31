@@ -119,10 +119,19 @@ export const findWithdrawal = async (db: D1Database, id: number): Promise<Withdr
   return r && withdrawal(r);
 };
 
-/** Отказите с код, който не е на никоя заявка: формата е без вход и кодът може да е сгрешен. */
-export async function lostWithdrawals(db: D1Database, words: string[]): Promise<Withdrawal[]> {
-  const { results } = await db.prepare(`${WITHDRAWAL} WHERE w.handled_at IS NULL AND o.id IS NULL ORDER BY w.created_at, w.id LIMIT 200`).all<WRow>();
-  return results.map(withdrawal).filter((w) => { const text = `${w.code} ${w.name ?? ''} ${w.email ?? ''}`.toLowerCase(); return words.every((x) => text.includes(x)); });
+export const LOST_LIMIT = 100;
+/** Отказите с код, който не е на никоя заявка, най-новите първи: формата е без вход и кодът може да е сгрешен. */
+export async function lostWithdrawals(db: D1Database, words: string[]): Promise<{ rows: Withdrawal[]; count: number }> {
+  // Търси се в самата база: форма без вход може да натрупа стотици боклуци и истинският отказ не бива да остане зад тях.
+  // lower() в SQLite не разпознава кирилица, затова думата се пробва и с главна буква, и изцяло с главни.
+  const args = words.flatMap((w) => [w, w.charAt(0).toUpperCase() + w.slice(1), w.toUpperCase()]);
+  const where = words.map((_, i) => `(${[1, 2, 3].map((k) => `instr(w.order_code || ' ' || COALESCE(w.name, ''), ?${3 * i + k}) > 0`).join(' OR ')} OR instr(lower(w.email), ?${3 * i + 1}) > 0)`);
+  const cond = ['w.handled_at IS NULL', 'o.id IS NULL', ...where].join(' AND ');
+  const [rows, n] = await db.batch([
+    db.prepare(`${WITHDRAWAL} WHERE ${cond} ORDER BY w.id DESC LIMIT ${LOST_LIMIT}`).bind(...args),
+    db.prepare(`SELECT COUNT(*) AS n FROM withdrawals w LEFT JOIN orders o ON o.code = w.order_code WHERE ${cond}`).bind(...args),
+  ]) as unknown as [D1Result<WRow>, D1Result<{ n: number }>];
+  return { rows: rows.results.map(withdrawal), count: n.results[0]!.n };
 }
 
 /* Една заявка */
@@ -170,10 +179,10 @@ export interface Today {
   oldest: { id: number; name: string | null; createdAt: number } | null;
 }
 export const TODAY_LIMIT = 5;
-/** Най-старият отказ е пръв. Тестовите заявки не чакат никого. */
+/** Отказите с позната заявка са първи, после най-старите. Тестовите заявки не чакат никого. */
 export async function today(db: D1Database): Promise<Today> {
   const [list, n, waiting, oldest] = await db.batch([
-    db.prepare(`${WITHDRAWAL} WHERE w.handled_at IS NULL ORDER BY w.created_at, w.id LIMIT ${TODAY_LIMIT}`),
+    db.prepare(`${WITHDRAWAL} WHERE w.handled_at IS NULL ORDER BY o.id IS NULL, w.created_at, w.id LIMIT ${TODAY_LIMIT}`),
     db.prepare('SELECT COUNT(*) AS n FROM withdrawals WHERE handled_at IS NULL'),
     db.prepare("SELECT COUNT(*) AS n FROM orders WHERE status = 'awaiting_payment' AND is_test = 0"),
     db.prepare("SELECT id, payer_name, created_at FROM orders WHERE status = 'awaiting_payment' AND is_test = 0 ORDER BY created_at LIMIT 1"),

@@ -1,10 +1,9 @@
 // npm run sales -- stop | open  --local | staging | production  [адрес на курса]
 // Спира или отваря новите заявки. Действа веднага, без ново качване. Подадените заявки, достъпът и гледането не се променят.
 import { readFileSync, readdirSync } from 'node:fs';
-import { createInterface } from 'node:readline/promises';
 import { SECRETS, problems } from './preflight.mjs';
 import { salesSql } from './sales-sql.mjs';
-import { query, readConfig, stop, target, wrangler } from './wrangler.mjs';
+import { confirm, query, readConfig, stop, target, wrangler } from './wrangler.mjs';
 
 const usage = 'npm run sales -- stop production, или npm run sales -- open production <адрес на курса>';
 const [what, where, slug] = process.argv.slice(2), open = what === 'open';
@@ -22,10 +21,7 @@ if (open && at.name === 'production') {
   const secrets = wrangler(['secret', 'list', '--env', 'production', '--format', 'json'], true).stdout;
   found.push(...SECRETS.filter((s) => !secrets.includes(`"${s}"`)).map((s) => `липсва тайна ${s}`));
   if (found.length) stop(`продажбите още не може да се отворят:\n- ${found.join('\n- ')}`);
-  const io = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await io.question(`Отваряне на ИСТИНСКИ продажби за ${slug}. Напишете production, за да продължите: `);
-  io.close();
-  if (answer !== 'production') stop('отказано');
+  await confirm(`Отваряне на ИСТИНСКИ продажби за ${slug}.`);
 }
 
 const rows = query(at.flags, sql);

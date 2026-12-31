@@ -43,7 +43,7 @@ export const TodayPage: FC<{ today: Today; errors: VideoErrors; now: number }> =
       {more > 0 && <li class="hot"><div><b>Още откази: {more}</b><span class="muted">Показани са най-старите.</span></div><a class="btn alt" href={`${ORDERS}?s=otkazi`}>Виж всички</a></li>}
       {t.oldest && <li><div><b>{t.waiting === 1 ? '1 заявка чака' : `${t.waiting} заявки чакат`} плащане</b>
         <span class="muted cut">{t.waiting === 1 ? 'Подадена е' : 'Най-старата е подадена'} {age(daysAgo(t.oldest.createdAt, now))}.{old && ` Ако още не сте писали, може да пратите едно напомняне${t.oldest.name ? `: ${t.oldest.name}` : ''}.`}</span></div>
-        <a class="btn alt" href={t.waiting === 1 || old ? `${ORDERS}/${t.oldest.id}?s=chakat` : `${ORDERS}?s=chakat`}>{t.waiting === 1 ? 'Виж заявката' : 'Виж заявките'}</a></li>}
+        <a class="btn alt" href={t.waiting === 1 || old ? `${ORDERS}/${t.oldest.id}?s=chakat` : `${ORDERS}?s=chakat`}>{t.waiting === 1 ? 'Виж заявката' : old ? 'Виж най-старата' : 'Виж заявките'}</a></li>}
       {videos.map((v) => <li><div><b>Видеото на „{v.title}“ не е тръгнало {v.n === 1 ? '1 път' : `${v.n} пъти`}</b>
         <span class="muted">През последните 24 часа{v.apps.length === 1 && APPS[v.apps[0]!] ? `, ${v.n === 1 ? '' : 'все '}в ${APPS[v.apps[0]!]}` : ''}.</span></div><a class="btn alt" href={openUrl(v.id)}>Виж урока</a></li>)}
     </ul>}

@@ -2,9 +2,8 @@
 // Единственият път за качване: проверки, тестове, копие на базата, миграции, качване. С --check само проверява и нищо не променя.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
-import { createInterface } from 'node:readline/promises';
 import { SECRETS, problems } from './preflight.mjs';
-import { query, readConfig, stop, target, wrangler } from './wrangler.mjs';
+import { confirm, query, readConfig, stop, target, wrangler } from './wrangler.mjs';
 
 const [where, mode] = process.argv.slice(2), checkOnly = mode === '--check';
 if (!['staging', 'production'].includes(where) || (mode && !checkOnly)) stop('npm run deploy -- staging или production, по желание с --check');
@@ -29,10 +28,7 @@ const missing = SECRETS.filter((s) => !secrets.stdout.includes(`"${s}"`));
 if (missing.length) console.warn(`ВНИМАНИЕ: липсват тайни ${missing.join(', ')}. Слагат се с: npx wrangler secret put <име> --env ${where}`);
 if (where === 'production') {
   if (missing.length) stop('истинският сайт не се качва без тях');
-  const io = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await io.question('Качване на ИСТИНСКИЯ сайт. Напишете production, за да продължите: ');
-  io.close();
-  if (answer !== 'production') stop('отказано');
+  await confirm('Качване на ИСТИНСКИЯ сайт.');
 }
 const hasTables = query(at.flags, "SELECT COUNT(*) AS n FROM sqlite_master WHERE name = 'customers'")[0].n > 0;
 if (hasTables && !node('scripts/backup.mjs', where)) stop('без копие на базата не продължаваме');

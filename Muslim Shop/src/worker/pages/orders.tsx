@@ -43,7 +43,7 @@ export const OrderFormPage: FC<{ site: Site; course: Course; email: string; now:
   return (
     <Layout site={site} title="Заявка за курса" noindex scripts={['/once.js']}>
       <div class="wrap pay"><div>
-        <nav class="crumb" aria-label="Път"><a href={courseUrl(c)}>{c.subtitle || c.title}</a><span>›</span><span aria-current="page">Заявка</span></nav>
+        <nav class="crumb" aria-label="Път"><a href={courseUrl(c)}>{c.subtitle || c.title}</a><span aria-hidden="true">›</span><span aria-current="page">Заявка</span></nav>
         <h1>Заявка за курса</h1><p>Влезли сте като <b class="any">{email}</b>. Достъпът ще е за този имейл.</p>
         <form method="post" action={`${courseUrl(c)}/zayavka`} novalidate data-once>
           <Field id="ime" label="Име на платеца" type="text" autocomplete="name" max={NAME_MAX} value={form.payer} error={errors.ime} bad={!!errors.ime} focus={focus === 'ime'}

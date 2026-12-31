@@ -1,10 +1,10 @@
 import type { App } from '../lib/embedded';
 
 /**
- * Над толкова опита за запис на ден спираме. Един опит е до 4 записани реда (събитие, два индекса, брояч),
- * тоест най-много 60 000 от 100 000 на ден. Останалото е за заявки и вход.
+ * Над толкова опита за запис на ден спираме. Един опит е до 5 записани реда (събитие, три индекса, брояч),
+ * а „Не ме брой“ може да ги изтрие с още толкова. Така събитията не изчерпват 100 000 реда на ден и остава за вход и заявки.
  */
-export const DAILY_CAP = 15_000;
+export const DAILY_CAP = 10_000;
 
 const NAMES = ['page_viewed', 'free_started', 'free_progress', 'free_completed', 'price_seen', 'order_clicked', 'video_error'];
 const LESSON_NAMES = ['free_started', 'free_progress', 'free_completed', 'video_error'];

@@ -3,6 +3,8 @@ import type { Viewer } from '../domain/access';
 export const COOKIE = '__Host-s';
 const DAY_S = 86400;
 export const REMEMBER_S = 30 * DAY_S;
+/** Толкова устройства наведнъж. Един токен важи 5 минути и може да се прати много пъти, затова броят има таван. */
+export const DEVICES_MAX = 10;
 const ADMIN_S = 12 * 3600;
 
 export interface Session extends Viewer { idHash: string; email: string; expiresAt: number; remember: boolean }
@@ -23,9 +25,11 @@ export async function createSession(db: D1Database, s: NewSession, now: number):
   const id = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const ttl = s.isAdmin ? ADMIN_S : s.remember ? REMEMBER_S : DAY_S;
   await db.batch([
-    db.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now), // така не ни трябва отделно нощно почистване
     db.prepare('DELETE FROM sessions WHERE customer_id = ? AND created_at <= ?').bind(s.customerId, s.validSince),
     db.prepare('DELETE FROM sessions WHERE id_hash = ?').bind(s.previousId ? await sha256(s.previousId) : ''),
+    // Изтеклите сесии на всички маха нощната задача: тук това би чело цялата таблица при всеки вход.
+    db.prepare(`DELETE FROM sessions WHERE customer_id = ?1 AND id_hash NOT IN
+                  (SELECT id_hash FROM sessions WHERE customer_id = ?1 ORDER BY created_at DESC LIMIT ${DEVICES_MAX - 1})`).bind(s.customerId),
     db.prepare('INSERT INTO sessions (id_hash, customer_id, is_admin, created_at, expires_at) VALUES (?, ?, ?, ?, ?)')
       .bind(await sha256(id), s.customerId, s.isAdmin ? 1 : 0, now, now + ttl),
     db.prepare('UPDATE customers SET last_login_at = ? WHERE id = ?').bind(now, s.customerId),

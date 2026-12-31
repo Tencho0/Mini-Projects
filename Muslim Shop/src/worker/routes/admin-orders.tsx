@@ -1,7 +1,7 @@
 import type { App, Ctx, Tools } from '../app';
-import { codeByRef, findOrder, findWithdrawal, looksMistyped, lostWithdrawals, searchOrders, searchWords, today, FILTERS, type AdminOrder } from '../db/admin-orders';
+import { codeByRef, findOrder, findWithdrawal, looksMistyped, lostWithdrawals, LOST_LIMIT, searchOrders, searchWords, today, FILTERS, type AdminOrder } from '../db/admin-orders';
 import { isoDay } from '../domain/lessons';
-import { ADMIN_NOTE_MAX, NOTE_MAX, cancelOrder, dayTime, handleWithdrawal, markPaid, markRefunded, readCents, saveNote } from '../domain/payments';
+import { ADMIN_NOTE_MAX, NOTE_MAX, cancelOrder, dayTime, dismissWithdrawals, handleWithdrawal, markPaid, markRefunded, readCents, saveNote } from '../domain/payments';
 import { videoErrors } from '../domain/stats';
 import { price } from '../lib/text';
 import { ORDERS, OrdersPage, type List, type Refusal } from '../pages/admin-orders';
@@ -14,6 +14,7 @@ const DONE: Record<string, string> = {
   varnato: 'Връщането е записано. По-долу се вижда дали човекът още има достъп.',
   otmenena: 'Заявката е отменена.',
   belezhka: 'Бележката е запазена.',
+  razchisteni: 'Показаните откази с непознат код са отбелязани като обработени.',
   obraboten: 'Отказът е отбелязан като обработен.',
 };
 /** Стар адрес в историята не бива да твърди, че курсът е отворен, ако после сумата е върната. */
@@ -145,6 +146,14 @@ export function adminOrderRoutes(app: App, { render, now }: Tools) {
     if (result === 'changed') return conflict(c, id, 'Бележката е променена от друг прозорец. Горе е новата, а вашата е във формуляра. Съберете ги и запазете пак.', refusal({}));
     trace('note', id);
     return done(c, id, 'belezhka');
+  });
+
+  app.post('/admin/withdrawals/dismiss', async (c) => {
+    const f = await c.req.parseBody(), ids = field(f.ids).split(',').map(Number).filter((n) => Number.isSafeInteger(n) && n > 0).slice(0, LOST_LIMIT);
+    if (f.seen !== '1' || !ids.length) return c.redirect(`${ORDERS}?s=otkazi`, 303);
+    const n = await dismissWithdrawals(db(c), ids, now());
+    console.log(JSON.stringify({ admin: 'dismiss', withdrawals: n }));
+    return c.redirect(`${ORDERS}?s=otkazi&ok=razchisteni`, 303);
   });
 
   app.post('/admin/withdrawals/:id{[0-9]+}/handled', async (c) => {

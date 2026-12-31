@@ -1,7 +1,7 @@
 // Единственият начин за качване в R2. Отказва, ако хранилището би минало тавана.
 // npm run upload -- <файл> <ключ> --local | staging | production
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { stop, target, wrangler } from './wrangler.mjs';
+import { confirm, stop, target, wrangler } from './wrangler.mjs';
 
 // Безплатните 10 GB са за целия акаунт. Половината остава запас.
 const CAPS = { staging: 5e8, production: 5e9 };
@@ -18,6 +18,9 @@ const all = existsSync(LEDGER) ? JSON.parse(readFileSync(LEDGER, 'utf8')) : {}, 
 if (size > MAX_FILE) stop(`файлът е ${(size / 1e6).toFixed(0)} MB, а таванът е ${MAX_FILE / 1e6} MB`);
 
 if (!local) {
+  // Качен файл може вече да се гледа и да е запомнен в браузърите, затова поправеното видео е нова версия.
+  if (key in ledger) stop(`${key} вече е качен. Качете го като следваща версия, например v2, и я запишете в seed/`);
+  if (at.name === 'production') await confirm(`Качване на ${key} в ИСТИНСКИЯ сайт.`);
   const r = wrangler(['r2', 'bucket', 'info', BUCKET, '--jurisdiction', 'eu', '--json'], true);
   const reported = parseSize(r.stdout);
   if (r.status !== 0 || reported === null) stop(`не мога да прочета колко е заето:\n${r.stdout}${r.stderr}`);

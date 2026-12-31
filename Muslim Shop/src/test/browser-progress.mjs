@@ -20,7 +20,7 @@ sql(`INSERT INTO courses (id, slug, title, subtitle, price_cents, is_published, 
   ${[lesson(1, 1, 'adem', 'Адем', 1, true), lesson(1, 2, 'idris', 'Идрис', 0, true), lesson(1, 3, 'nuh', 'Нух', 0, true), lesson(1, 4, 'hud', 'Худ', 0, false), lesson(2, 1, 'parvi', 'Салих', 0, true)].join()};
   INSERT INTO customers (id, email, created_at) VALUES (1, 'ana@example.com', 1), (2, 'dve@example.com', 1), (3, 'bez@example.com', 1);
   INSERT INTO entitlements (customer_id, course_id, origin, reason, granted_by, granted_at) VALUES (1, 1, 'manual', 'проба', 'x', 1), (2, 1, 'manual', 'проба', 'x', 1), (2, 2, 'manual', 'проба', 'x', 1);`);
-must([WRANGLER, 'r2', 'object', 'put', 'shop-media/proba.mp4', '--file', 'seed/media/proba.mp4', '--content-type', 'video/mp4', '--jurisdiction', 'eu', '--local', '--persist-to', STORE]);
+must([WRANGLER, 'r2', 'object', 'put', 'shop-media-local/proba.mp4', '--file', 'seed/media/proba.mp4', '--content-type', 'video/mp4', '--jurisdiction', 'eu', '--local', '--persist-to', STORE]);
 const server = spawn(process.execPath, [WRANGLER, 'dev', 'test/e2e-server.ts', '--port', String(PORT), '--persist-to', STORE, '--show-interactive-dev-session=false',
   '--var', `JWKS_B64:${btoa(JSON.stringify(fb.jwks))}`, '--var', `FAKE_FIREBASE:${fb.url}`, '--var', `FIREBASE_PROJECT_ID:${PROJECT}`, '--var', 'REGISTRATION_OPEN:1', '--var', 'ADMIN_GOOGLE_ID:1000'],
 { stdio: ['ignore', 'pipe', 'pipe'] });

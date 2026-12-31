@@ -1,5 +1,8 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline/promises';
 
 export const stop = (m) => { console.error(`СПРЯНО: ${m}`); process.exit(1); };
 
@@ -22,6 +25,22 @@ export function wrangler(args, capture = false) {
     encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit', maxBuffer: 1e9,
     env: { ...process.env, WRANGLER_HIDE_BANNER: 'true', WRANGLER_SEND_METRICS: 'false', CI: '1' },
   });
+}
+
+/** Пита преди всяка промяна на истинския сайт. */
+export async function confirm(text) {
+  const io = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await io.question(`${text} Напишете production, за да продължите: `);
+  io.close();
+  if (answer !== 'production') stop('отказано');
+}
+
+/** Временна папка за нешифровани данни. Изчезва при всеки изход, при отказ и при Ctrl+C. */
+export function tempDir() {
+  const dir = mkdtempSync(join(tmpdir(), 'shop-'));
+  process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) process.on(signal, () => process.exit(1)); // сам по себе си сигналът не вика „exit“
+  return dir;
 }
 
 /** Резултатът от една заявка към базата. */

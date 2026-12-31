@@ -178,13 +178,13 @@ Web API key не е тайна: той стои в страницата за в�
 
 | Настройка | Стойност |
 |---|---|
-| Worker | `istorii` |
-| D1 | `shop`, **не е създадена** (`database_id: local-only`) |
-| R2 | `shop-media`, юрисдикция `eu`, **не е създадено** |
+| Worker | `istorii-local`, нарочно различно от истинския `istorii` |
+| D1 | `shop-local`, **не е създадена** (`database_id: local-only`) |
+| R2 | `shop-media-local`, юрисдикция `eu`, **не е създадено** |
 | `STAGE` | `test`: скрит от Google, с бележка най-долу. Истинският сайт е `production` |
 | `CONTACT_EMAIL` | `pomosht@example.com`, **примерен** |
 | `TIKTOK_URL`, `FACEBOOK_URL`, `YOUTUBE_URL` | Празни. Празен адрес не се показва |
-| Събития на ден | До 15 000 опита, после записването спира (`worker/domain/events.ts`) |
+| Събития на ден | До 10 000 опита, после записването спира (`worker/domain/events.ts`) |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY` | Пробният проект `istorii-proba` от раздел 3. Истинският сайт ще има отделен |
 | `PAYEE_NAME`, `IBAN` | На компютъра са измислени. В облака са **тайни**, защото хранилището е публично |
 | Нощна задача | Всеки ден в 02:00 UTC (`triggers.crons`): изтекли заявки и стари лични данни |

@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "istorii",
+  // Името, базата и хранилището тук са нарочно други: „wrangler deploy“ без среда не бива да стигне до истинския сайт.
+  "name": "istorii-local",
   // Акаунт „Muslim Shop“. Така нищо не може да се качи в друг акаунт.
   "account_id": "e244e472710dc7df123f9eeffe3e3bb9",
   "main": "worker/index.tsx",
@@ -10,10 +11,10 @@
   "assets": { "directory": "./public" },
   // Базата и хранилището още не са създадени в облака. Локално номерът не се ползва.
   "d1_databases": [
-    { "binding": "DB", "database_name": "shop", "database_id": "local-only", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "shop-local", "database_id": "local-only", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "shop-media", "jurisdiction": "eu" }
+    { "binding": "MEDIA", "bucket_name": "shop-media-local", "jurisdiction": "eu" }
   ],
   "vars": {
     // Всичко освен "production" е проба: noindex и бележка най-долу.

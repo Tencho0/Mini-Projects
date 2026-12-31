@@ -1,16 +1,13 @@
 // npm run backup -- --local | staging | production
 // Копие на базата, компресирано и шифровано с парола, в backups/ (извън git). Без паролата копието е безполезно: пазете я отделно от него.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { countsSql, lock, password } from './backup-file.mjs';
-import { query, stop, target, wrangler } from './wrangler.mjs';
+import { query, stop, target, tempDir, wrangler } from './wrangler.mjs';
 
 const at = target(process.argv[2], 'npm run backup -- --local, staging или production');
 const secret = await password();
-const dir = mkdtempSync(join(tmpdir(), 'shop-'));
-// При всеки изход, и при отказ: нешифрованото копие не остава на диска.
-process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+const dir = tempDir();
 {
   const tables = query(at.flags, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name").map((r) => r.name);
   if (!tables.length) stop('базата е празна, няма какво да се копира');

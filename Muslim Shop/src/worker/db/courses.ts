@@ -14,13 +14,15 @@ interface LessonRow {
 
 /** Публикуваните курсове с уроците им, или само курсът с този адрес. */
 export async function publishedCourses(db: D1Database, slug: string | null = null): Promise<Course[]> {
+  // Две отделни условия: „?1 IS NULL OR slug = ?1“ не ползва индекса и всяка страница би чела и всички други курсове.
+  const one = slug === null ? '' : 'AND c.slug = ?1', args = slug === null ? [] : [slug];
   const [courses, lessons] = await db.batch([
-    db.prepare(`SELECT id, slug, title, subtitle, description, price_cents, sales_open, booklet_key
-                  FROM courses WHERE is_published = 1 AND (?1 IS NULL OR slug = ?1) ORDER BY id`).bind(slug),
+    db.prepare(`SELECT c.id, c.slug, c.title, c.subtitle, c.description, c.price_cents, c.sales_open, c.booklet_key
+                  FROM courses c WHERE c.is_published = 1 ${one} ORDER BY c.id`).bind(...args),
     db.prepare(`SELECT l.id, l.course_id, l.slug, l.position, l.title, l.subtitle, l.description, l.transcript,
                        l.sources_json, l.is_free, l.status, l.due_at, l.published_at, l.duration_s
                   FROM lessons l JOIN courses c ON c.id = l.course_id
-                 WHERE c.is_published = 1 AND (?1 IS NULL OR c.slug = ?1) ORDER BY l.course_id, l.position`).bind(slug),
+                 WHERE c.is_published = 1 ${one} ORDER BY l.course_id, l.position`).bind(...args),
   ]) as unknown as [D1Result<CourseRow>, D1Result<LessonRow>];
   return courses.results.map((c) => ({
     id: c.id, slug: c.slug, title: c.title, subtitle: c.subtitle, description: c.description,

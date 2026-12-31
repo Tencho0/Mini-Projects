@@ -2,9 +2,9 @@
 // Зарежда всички курсове от seed/. Повторното пускане обновява, не дублира.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { seedStatements } from './seed-sql.mjs';
-import { stop, target, wrangler } from './wrangler.mjs';
+import { confirm, stop, target, wrangler } from './wrangler.mjs';
 
-const { flags } = target(process.argv[2], 'npm run seed -- --local, staging или production');
+const { name, flags } = target(process.argv[2], 'npm run seed -- --local, staging или production');
 
 const sql = readdirSync('seed').filter((f) => f.endsWith('.json')).flatMap((f) => {
   const course = JSON.parse(readFileSync(`seed/${f}`, 'utf8'));
@@ -13,6 +13,7 @@ const sql = readdirSync('seed').filter((f) => f.endsWith('.json')).flatMap((f) =
   if (missing.length) stop(`${f}: липсват снимки ${missing.join(', ')} в public/img/${course.slug}/`);
   return seedStatements(course);
 });
+if (name === 'production') await confirm('Смяна на текстове, цени и видео в ИСТИНСКИЯ сайт.');
 mkdirSync('.wrangler', { recursive: true });
 writeFileSync('.wrangler/seed.sql', sql.map((s) => `${s};\n`).join(''));
 if (wrangler(['d1', 'execute', 'DB', ...flags, '--yes', '--file', '.wrangler/seed.sql']).status !== 0) stop('зареждането не мина');

@@ -66,7 +66,7 @@ nav {
   .brand {
     font-size: 1.0625rem !important;
   }
-  nav {
+  nav:not(.crumb) {
     gap: 0 !important;
   }
   .top .wrap {
@@ -164,18 +164,9 @@ p {
 .player:focus-visible {
   outline-color: var(--ink);
 }
-.say {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  translate: -50% 0;
-  z-index: 9;
-  width: min(92vw, 440px);
-  background: var(--ink);
-  color: #fff;
-  border-radius: 16px;
-  padding: 14px 18px;
-  box-shadow: 0 12px 32px rgb(3 16 21/0.35);
+.tr .say {
+  flex: 0 0 100%;
+  font-weight: 650;
 }
 .cnt {
   padding-block: 18px;
@@ -398,6 +389,9 @@ nav.m {
 .navy {
   background: var(--ink);
   color: #fff;
+}
+.course > .side {
+  order: -1;
 }
 .course {
   display: grid;
@@ -941,8 +935,8 @@ footer small {
   .facts {
     gap: 22px;
   }
-  .side {
-    order: 2;
+  .course > .side {
+    order: 0;
   }
   .book {
     width: min(66vw, 270px);
@@ -1215,14 +1209,16 @@ button.lk[aria-disabled="true"] {
 .ch {
   display: grid;
   grid-template-columns: 26px 1fr;
-  gap: 4px 12px;
+  gap: 0 12px;
   align-items: start;
-  padding-block: 4px;
+}
+.ch label {
+  padding-block: 9px;
 }
 .ch input {
   width: 24px;
   height: 24px;
-  margin: 1px 0 0;
+  margin: 10px 0 0;
   accent-color: var(--ink);
 }
 .ch .er {
@@ -1657,7 +1653,8 @@ details[open] .act .c {
 .trk b {
   display: block;
   font-size: 1.125rem;
-  line-height: 28px;
+  line-height: 1.3;
+  padding-top: 2px;
 }
 .trk span {
   color: var(--mute);
@@ -2186,7 +2183,7 @@ progress.bar::-moz-progress-bar {
 }
 .tap {
   display: inline-block;
-  padding-block: 10px;
+  padding-block: 12px;
 }
 .les .prev {
   margin-top: 28px;
@@ -2243,9 +2240,6 @@ progress.bar::-moz-progress-bar {
 .any {
   overflow-wrap: anywhere;
 }
-.pay .ch {
-  padding-block: 9px;
-}
 .wd form {
   max-width: 460px;
 }
@@ -2261,5 +2255,43 @@ progress.bar::-moz-progress-bar {
 @media (max-width: 560px) {
   .wd .btn {
     width: 100%;
+  }
+}
+.shut .btn + span {
+  margin-top: 12px;
+}
+/* Полето за пръст е по-голямо, а редът остава висок колкото етикета. */
+.top2 {
+  align-items: baseline;
+}
+.top2 .tap {
+  margin-block: -12px;
+}
+/* Едър текст на телефон: 16em е 256 px при обикновен шрифт и 512 px при 200%. */
+@media (max-width: 16em) {
+  h1 {
+    font-size: min(2.375rem, 11vw) !important;
+  }
+  /* Плейърът расте с текста си, вместо да го реже. */
+  .player {
+    display: grid;
+    aspect-ratio: auto !important;
+    min-height: 60vw;
+  }
+  .player > img,
+  .player video {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .player .c {
+    position: relative;
+    inset: auto;
+    align-self: end;
+  }
+  .player button.c {
+    align-self: stretch;
+    flex-wrap: wrap;
+    background: rgb(7 24 30/0.7);
   }
 }

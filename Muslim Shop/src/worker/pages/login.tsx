@@ -35,7 +35,7 @@ export const LoginPage: FC<{
             <form data-form="vhod">
               <Fail />
               <Field id="im" label="Имейл" type="email" autocomplete="username" error={EMAIL_ERROR} />
-              <Field id="pa" label="Парола" type="password" autocomplete="current-password" error="Напишете паролата си."><a class="lk" href="#parola">Забравена парола</a></Field>
+              <Field id="pa" label="Парола" type="password" autocomplete="current-password" error="Напишете паролата си."><a class="lk tap" href="#parola">Забравена парола</a></Field>
               <div class="ch"><input type="checkbox" id="zap" name="zap" /><label for="zap">Запомни ме на това устройство за 30 дни</label></div>
               <Submit>Влез</Submit>
             </form>
@@ -88,7 +88,7 @@ export const LoginPage: FC<{
               <Field id="fim" label="Имейл" type="email" autocomplete="username" error={EMAIL_ERROR} />
               <Submit>Изпрати линк</Submit>
             </form>
-            <p><a class="lk" href="#vhod">Обратно към входа</a></p>
+            <p><a class="lk tap" href="#vhod">Обратно към входа</a></p>
           </S>
           <S id="link" title="Проверете пощата си">
             <p>Ако има акаунт с този имейл, до няколко минути ще получите линк за нова парола:</p><p class="mail" data-mail></p>

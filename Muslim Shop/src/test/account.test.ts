@@ -189,6 +189,12 @@ describe('администрация: хора', () => {
     expect(await idOf('ana@example.com')).not.toBe(id);
     expect(await env.DB.prepare('SELECT COUNT(*) n FROM entitlements WHERE customer_id <> ?').bind(id).first('n')).toBe(0);
   });
+  it('отказан формуляр остава отворен с написаното, а останалите са затворени', async () => {
+    const { h, admin, person } = await two();
+    const { html } = await text(await h.form(`${person}/iztrii`, { email: 'greshen@example.com', firebase: '1' }, admin));
+    expect(html).toContain('value="greshen@example.com"'); expect(html.match(/<details open/g)).toHaveLength(1);
+    expect(html).toMatch(/role="alert" tabindex="-1" autofocus/);
+  });
   it('изтрит само във Firebase и регистриран пак: сегашният имейл маха старата връзка, а профилът остава', async () => {
     const { h, ana, admin, id, person } = await two();
     await right(id);

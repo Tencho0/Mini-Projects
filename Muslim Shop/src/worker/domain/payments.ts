@@ -80,6 +80,12 @@ export async function saveNote(db: D1Database, id: number, n: { note: string; wa
   return await status(db, id) ? 'changed' : 'missing';
 }
 
+/** Наведнъж само откази без позната заявка: истинският код никога не се отбелязва така. */
+export async function dismissWithdrawals(db: D1Database, ids: number[], now: number): Promise<number> {
+  return (await db.prepare(`UPDATE withdrawals SET handled_at = ?1 WHERE id IN (SELECT value FROM json_each(?2)) AND handled_at IS NULL
+                              AND NOT EXISTS (SELECT 1 FROM orders WHERE code = order_code)`).bind(now, JSON.stringify(ids)).run()).meta.changes;
+}
+
 export async function handleWithdrawal(db: D1Database, id: number, now: number): Promise<boolean> {
   return (await db.prepare('UPDATE withdrawals SET handled_at = ? WHERE id = ? AND handled_at IS NULL').bind(now, id).run()).meta.changes > 0;
 }

@@ -21,9 +21,11 @@ if (box) {
   function fail() {
     clearTimeout(stall);
     if (!broke.hidden) return;
+    const here = box.contains(document.activeElement);
     broke.hidden = false;
     play.hidden = true;
     v.controls = false;
+    if (here) document.getElementById('retry').focus(); // иначе с клавиатура се тръгва отначало
     count('video_error', { code: v.error ? `media-${v.error.code}` : 'stalled' });
     document.getElementById('stuck').hidden = false;
   }

@@ -53,7 +53,7 @@ export const Profile: FC<{ site: Site; me: Session; orders: MyOrder[]; course: C
         <section class="row"><h2>Заявки</h2>
           <div class="gaps">{orders.length === 0
             ? <><p>Още нямате заявки. {course?.salesOpen ? 'Когато поръчате курс, тук ще виждате кода и докъде е стигнало плащането.' : 'Поръчките още не са отворени.'}</p>
-                {course && <p><a class="lk" href={courseUrl(course)}>Виж курса</a></p>}</>
+                {course && <p><a class="lk tap" href={courseUrl(course)}>Виж курса</a></p>}</>
             : orders.map((o) => {
               const s = STATE[o.state], waiting = o.state === 'waiting', url = `/zayavka/${o.code}`;
               return <div class={`pcard${waiting ? ' wait' : ''}`}>

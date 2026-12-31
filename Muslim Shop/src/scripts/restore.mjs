@@ -1,16 +1,14 @@
 // npm run restore -- <копие> --check               пробно възстановяване на този компютър, във временна база
 // npm run restore -- <копие> staging | production  само в празна база: нищо съществуващо не се презаписва
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { countsSql, password, unlock } from './backup-file.mjs';
-import { query, stop, target, wrangler } from './wrangler.mjs';
+import { query, stop, target, tempDir, wrangler } from './wrangler.mjs';
 
 const [file, where] = process.argv.slice(2);
 const usage = 'npm run restore -- <копие> --check, staging или production';
 if (!file) stop(usage);
-const dir = mkdtempSync(join(tmpdir(), 'shop-'));
-process.on('exit', () => rmSync(dir, { recursive: true, force: true })); // и при отказ
+const dir = tempDir();
 const flags = where === '--check' ? ['--local', '--persist-to', join(dir, 'state')] : target(where === '--local' ? '' : where, usage).flags;
 {
   let sql;

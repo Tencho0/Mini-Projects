@@ -56,14 +56,14 @@ export const Home: FC<{ site: Site; courses: Course[]; now: number; viewId: stri
         {courses.map((c, i) => (
           <section class="navy">
             <div class="wrap course">
+              <div class="route">
+                <h2>{i === 0 ? `Един път, ${lessonsText(c.lessons.length)}` : c.title}</h2>
+                {c.lessons.length > 0 && <Way course={c} first={i === 0 ? 5 : 2} now={now} />}
+              </div>
               <div class="side">
                 <Cover course={c} />
                 <p class="price"><b>{price(c.priceCents)}</b> еднократно за {lessonsText(c.lessons.length)} и книжка</p>
                 <a class="btn" href={courseUrl(c)}>Виж целия курс</a>
-              </div>
-              <div class="route">
-                <h2>{i === 0 ? `Един път, ${lessonsText(c.lessons.length)}` : c.title}</h2>
-                {c.lessons.length > 0 && <Way course={c} first={i === 0 ? 5 : 2} now={now} />}
               </div>
             </div>
           </section>

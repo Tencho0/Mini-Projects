@@ -20,7 +20,7 @@ export const Field: FC<PropsWithChildren<FieldProps>> = ({ id, label, type, auto
 export const Check: FC<PropsWithChildren<{ id: string; checked: boolean; error?: string; focus?: boolean }>> = ({ id, checked, error, focus, children }) => (
   <div class="ch">
     <input type="checkbox" id={id} name={id} value="1" required checked={checked} autofocus={focus || undefined}
-      aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-e` : undefined} />
+      aria-invalid={error ? 'true' : 'false'} aria-describedby={error ? `${id}-e` : undefined} />
     <label for={id}>{children}</label>
     {error && <span class="er" id={`${id}-e`}><Icon name="warning-circle" /><span>{error}</span></span>}
   </div>
@@ -44,8 +44,8 @@ export const NoScript: FC = () => (
 );
 
 /** Ред, който се отваря: действие с обяснение. */
-export const Fold: FC<PropsWithChildren<{ title: string; note: string; open: string }>> = ({ title, note, open, children }) => (
-  <li><details>
+export const Fold: FC<PropsWithChildren<{ title: string; note: string; open: string; /** Отворен след отказ, за да се вижда какво да се поправи. */ shown?: boolean }>> = ({ title, note, open, shown, children }) => (
+  <li><details open={shown}>
     <summary><span><b>{title}</b><span class="muted">{note}</span></span><span class="act"><span class="o">{open}</span><span class="c">Затвори</span></span></summary>
     {children}
   </details></li>

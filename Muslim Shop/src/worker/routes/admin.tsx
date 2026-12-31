@@ -3,7 +3,7 @@ import { courseNames, findPerson, ordersOf, rightsOf, searchPeople } from '../db
 import { deleteCustomer, isEmail, moveToEmail } from '../domain/customers';
 import { grantEntitlement, revokeEntitlement } from '../domain/entitlements';
 import { endAllSessions } from '../lib/session';
-import { PeoplePage, REASON_MAX } from '../pages/people';
+import { PeoplePage, REASON_MAX, type Refusal } from '../pages/people';
 import { Refused, type Notice } from '../ui/admin';
 
 const PEOPLE = '/admin/potrebiteli';
@@ -29,15 +29,19 @@ export function adminRoutes(app: App, { render, site, now }: Tools) {
   });
 
   const good = (c: Ctx): Notice => { const text = DONE[c.req.query('ok') ?? '']; return text ? { good: true, text } : null; };
-  const people = async (c: Ctx, id: number | null, notice: Notice, status: 200 | 409 | 422 = 200) => {
+  const people = async (c: Ctx, id: number | null, notice: Notice, status: 200 | 409 | 422 = 200, refused?: Refusal) => {
     const q = (c.req.query('q') ?? '').trim().slice(0, 100);
     const [list, person] = await Promise.all([searchPeople(c.env.DB, q), id === null ? null : findPerson(c.env.DB, id)]);
     if (id === null) return render(c, <PeoplePage site={site(c)} {...list} q={q} now={now()} notice={notice} />);
     if (!person) return c.notFound();
     const [orders, rights, courses] = await Promise.all([ordersOf(c.env.DB, id), rightsOf(c.env.DB, id), courseNames(c.env.DB)]);
-    return render(c, <PeoplePage site={site(c)} {...list} q={q} now={now()} detail={{ person, orders, rights, courses, notice, me: c.get('session')!.email }} />, status);
+    return render(c, <PeoplePage site={site(c)} {...list} q={q} now={now()} detail={{ person, orders, rights, courses, notice, refused, me: c.get('session')!.email }} />, status);
   };
-  const say = (c: Ctx, id: number, status: 409 | 422, text: string) => people(c, id, { good: false, text }, status);
+  /** Отказ: същият формуляр остава отворен с написаното. */
+  const say = async (c: Ctx, id: number, status: 409 | 422, text: string) => {
+    const f = await c.req.parseBody(), read = (k: string) => (typeof f[k] === 'string' ? f[k] : '');
+    return people(c, id, { good: false, text }, status, { form: c.req.path.replace(/^.*\/potrebiteli\/\d+\//, ''), email: read('email'), reason: read('reason') });
+  };
   const idOf = (c: Ctx) => Number(c.req.param('id'));
   /** Следа в логовете: кое действие и за кой номер, без имейл. */
   const trace = (action: string, customer: number) => console.log(JSON.stringify({ admin: action, customer }));

@@ -80,18 +80,19 @@ export function readWithdrawal(f: Form): WithdrawalForm {
   return { code: readCode(raw) ?? raw, name, email, errors };
 }
 
-export const WITHDRAWALS_PER_HOUR = 100;
+export const WITHDRAWALS_PER_HOUR = 30;
 /**
  * Приема отказа и при непознат код. Връща кога е получен или null, когато за последния час вече има твърде много.
- * Същият отказ втори път (двойно натискане, презареждане) връща първия час. Гледат се само последните 100 реда:
- * страницата е публична и не бива да може да изчерпи дневния лимит за четене.
+ * Същият отказ втори път (двойно натискане, презареждане) връща първия час. Страницата е публична, затова всяко
+ * изпращане чете най-много около 40 реда, и отказаното: иначе само тя би изчерпила дневния лимит за четене.
  */
 export async function recordWithdrawal(db: D1Database, w: { code: string; name: string; email: string }, now: number): Promise<number | null> {
-  const last = `(SELECT * FROM withdrawals ORDER BY id DESC LIMIT ${WITHDRAWALS_PER_HOUR})`;
-  const same = `SELECT created_at FROM ${last} WHERE order_code = ?1 AND name = ?2 AND lower(email) = lower(?3) AND handled_at IS NULL`;
+  const same = `SELECT created_at FROM (SELECT * FROM withdrawals WHERE order_code = ?1 AND handled_at IS NULL ORDER BY id DESC LIMIT 10)
+                 WHERE name = ?2 AND lower(email) = lower(?3)`;
   const r = await db.batch<{ created_at: number }>([
     db.prepare(`INSERT INTO withdrawals (order_code, name, email, created_at) SELECT ?1, ?2, ?3, ?4
-                 WHERE (SELECT COUNT(*) FROM ${last} WHERE created_at > ?4 - 3600) < ${WITHDRAWALS_PER_HOUR} AND NOT EXISTS (${same})`).bind(w.code, w.name, w.email, now),
+                 WHERE COALESCE((SELECT created_at FROM withdrawals ORDER BY id DESC LIMIT 1 OFFSET ${WITHDRAWALS_PER_HOUR - 1}), 0) <= ?4 - 3600
+                   AND NOT EXISTS (${same})`).bind(w.code, w.name, w.email, now),
     db.prepare(same).bind(w.code, w.name, w.email),
   ]);
   return r[1]!.results[0]?.created_at ?? null;

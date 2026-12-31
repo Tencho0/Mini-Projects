@@ -48,13 +48,13 @@ const Path: FC<{ course: MyCourse; index: number; only: boolean; now: number }> 
   const dark = index % 2 === 0, l = c.step.watch;
   return (
     <section class={dark ? 'navy' : ''}><div class="wrap course">
+      <div class="route"><h2>{only ? 'Вашият път дотук' : c.title}</h2>
+        <p class="sofar">{countText(c, now)}</p>
+        <ol class={dark ? 'way' : 'way day'} role="list">{c.lessons.map((x) => <Item course={c} l={x} now={now} />)}</ol></div>
       <div class="side"><Cover course={c} />
         {index > 0 && l && <a class="btn" href={lessonUrl(c, l)} aria-label={`${stepButton(l)}, ${l.title}`}><Icon name="play" />{stepButton(l)}</a>}
         {c.bookletReady ? <a class={index > 0 && l ? 'btn alt' : 'btn'} href={`/knizhka/${c.slug}`}>Свали книжката</a> : <p>Книжката е предстояща.</p>}
       </div>
-      <div class="route"><h2>{only ? 'Вашият път дотук' : c.title}</h2>
-        <p class="sofar">{countText(c, now)}</p>
-        <ol class={dark ? 'way' : 'way day'} role="list">{c.lessons.map((x) => <Item course={c} l={x} now={now} />)}</ol></div>
     </div></section>
   );
 };

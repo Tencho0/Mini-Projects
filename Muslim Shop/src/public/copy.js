@@ -26,6 +26,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
       setTimeout(() => { label.textContent = 'Копирай'; said.textContent = ''; }, 2500);
     } catch {
       getSelection().selectAllChildren(what);
+      button.parentElement.append(said); // под самата стойност: съобщението не бива да закрива маркираното
       said.className = 'say';
       said.textContent = 'Не можахме да копираме. Текстът е маркиран: задръжте върху него и изберете „Копиране“.';
     }

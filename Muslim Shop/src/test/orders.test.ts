@@ -236,11 +236,11 @@ describe('отказ от договора (FR-31)', () => {
     await run('UPDATE withdrawals SET handled_at = 1');
     expect((await send(h, again)).html).toContain('12:00 ч.'); expect(await count('withdrawals')).toBe(2);
   });
-  it('най-много 100 за час, после имейл за контакт', async () => {
+  it('най-много 30 за час, после имейл за контакт', async () => {
     const h = harness(), w = (n: number) => ({ code: String(n), name: 'x', email: 'x@example.com' });
-    for (let i = 0; i < 100; i++) expect(await recordWithdrawal(env.DB, w(i), NOW - 3599 + i)).not.toBeNull();
+    for (let i = 0; i < 30; i++) expect(await recordWithdrawal(env.DB, w(i), NOW - 3599 + i)).not.toBeNull();
     const full = await send(h, { ...W, stapka: 'potvardi' });
-    expect(full.status).toBe(429); expect(full.html).toContain('mailto:pomosht@example.com'); expect(full.html).toContain('482919'); expect(await count('withdrawals')).toBe(100);
+    expect(full.status).toBe(429); expect(full.html).toContain('mailto:pomosht@example.com'); expect(full.html).toContain('482919'); expect(await count('withdrawals')).toBe(30);
     expect(await recordWithdrawal(env.DB, w(5), NOW)).toBe(NOW - 3599 + 5); // вече приетият си остава приет
     h.state.now = NOW + 1;
     expect((await send(h, { ...W, stapka: 'potvardi' })).status).toBe(200);

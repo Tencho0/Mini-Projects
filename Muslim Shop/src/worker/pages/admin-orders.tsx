@@ -20,7 +20,7 @@ const time = new Intl.DateTimeFormat('bg-BG', { timeZone: 'Europe/Sofia', hour: 
 export const clock = (unix: number) => { const p = Object.fromEntries(time.formatToParts(unix * 1000).map((x) => [x.type, x.value])); return `${p.hour}:${p.minute}`; };
 const moment = (unix: number, now: number) => `${date(unix, now)} в ${clock(unix)}`;
 
-export interface List { found: Found; lost: Withdrawal[]; q: string; filter: string; mistyped: boolean }
+export interface List { found: Found; lost: { rows: Withdrawal[]; count: number }; q: string; filter: string; mistyped: boolean }
 /** Отказан формуляр: въведеното остава, а грешката е до полето си. */
 export interface Refusal { form: 'paid' | 'refund' | 'note' | 'handled'; id?: number; errors: Record<string, string>; values: Record<string, string>; /** Сума, различна от заявката: иска потвърждение. */ warning?: { text: string; cents: number } }
 export interface Opened { detail: OrderDetail; notice: Notice; refusal?: Refusal; done?: string; me: string }
@@ -40,7 +40,7 @@ const F: FC<{ id: string; name: string; label: string; value: string; error?: st
       {error && <Err id={`${id}-e`} text={error} />}</div>;
   };
 const Check: FC<{ id: string; name: string; label: string; value?: string; error?: string; checked?: boolean; optional?: boolean; focus?: boolean }> = ({ id, name, label, value = '1', error, checked, optional, focus }) => (
-  <div class="ch"><input type="checkbox" id={id} name={name} value={value} required={!optional} checked={checked} autofocus={focus} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-e` : undefined} />
+  <div class="ch"><input type="checkbox" id={id} name={name} value={value} required={!optional} checked={checked} autofocus={focus} aria-invalid={error ? 'true' : 'false'} aria-describedby={error ? `${id}-e` : undefined} />
     <label for={id}>{label}</label>{error && <Err id={`${id}-e`} text={error} />}</div>
 );
 const Row: FC<PropsWithChildren<{ title: string; note: string; act: string; open?: boolean }>> = ({ title, note, act, open, children }) => (
@@ -65,7 +65,7 @@ const PaidForm: FC<{ o: AdminOrder; now: number; refusal?: Refusal; hasAccess: b
         <F id="pd" name="day" label="Дата на превода" type="date" max={isoDay(now)} value={v?.day ?? isoDay(now)} error={r?.errors.day} focus={bad === 'day'} />
       </div>
       {r?.warning && <div class="sumw" role="alert"><p>{r.warning.text}</p>
-        <Check id="pg" name="agreed" value={String(r.warning.cents)} label={`Проверих: получени са точно ${price(r.warning.cents)} и искам да запиша плащането`} focus={!bad} /></div>}
+        <Check id="pg" name="agreed" value={String(r.warning.cents)} label={`Проверих: получени са точно ${price(r.warning.cents)} и искам да ${hasAccess ? 'запиша плащането' : 'отворя курса'}`} focus={!bad} /></div>}
       <F id="pr" name="ref" label="Номер на превода" hint="По желание" value={v?.ref ?? ''} limit={100} optional error={r?.errors.ref} focus={bad === 'ref'} />
       <F id="pn" name="note" label="Бележка" hint="По желание. Вижда се само тук" value={v?.note ?? ''} limit={NOTE_MAX} long optional error={r?.errors.note} focus={bad === 'note'} />
       <button class="btn">{hasAccess ? 'Запиши плащането' : 'Платено, дай достъп'}</button>
@@ -172,7 +172,7 @@ const One: FC<{ x: Opened; back: string; now: number }> = ({ x: { detail: d, not
 const Side: FC<{ l: List; openId?: number; lostId?: number; now: number }> = ({ l, openId, lostId, now }) => {
   const total = l.found.counts[l.filter] ?? l.found.counts.n!, tail = query(l);
   // Без търсене сгрешените кодове са само в „Откази“: формата е публична и не бива да избутва заявките.
-  const lost = l.filter === 'otkazi' || (l.q && !l.filter) ? l.lost : [];
+  const lost = l.filter === 'otkazi' || (l.q && !l.filter) ? l.lost.rows : [];
   const nothing = !l.found.orders.length && !lost.length;
   return <div class="lst">
     {!nothing && <ul role="list">
@@ -183,13 +183,18 @@ const Side: FC<{ l: List; openId?: number; lostId?: number; now: number }> = ({ 
         <span class="muted">{o.code}, {price(o.amountCents)}{o.isTest && ', тестова'}</span><span class="r muted">{date(o.createdAt, now)}</span></a></li>)}</ul>}
     {nothing && <p class="none">{l.q ? (l.mistyped ? 'Няма такава заявка. В кода има сгрешена цифра: проверете го в банката или опитайте с името на платеца.' : 'Няма такава заявка. Проверете кода или опитайте с името на платеца.')
       : l.filter === 'otkazi' ? 'Няма откази, които чакат.' : l.filter === 'chakat' ? 'Няма чакащи заявки.' : l.filter ? 'Няма такива заявки.' : 'Още няма заявки.'}</p>}
+    {l.filter === 'otkazi' && lost.length > 1 && <details class="none"><summary>Разчистване на фалшиви откази</summary>
+      <p class="gap">Засяга само {lost.length === l.lost.count ? 'показаните' : 'първите'} {lost.length} с непознат код{lost.length < l.lost.count && ` от общо ${l.lost.count}`}. Отказите по истински заявки остават. Първо прегледайте имената: „не знам“ може да е истински човек.</p>
+      <form method="post" action="/admin/withdrawals/dismiss"><input type="hidden" name="ids" value={lost.map((w) => w.id).join(',')} />
+        <Check id="wd" name="seen" label="Прегледах ги и никой не е истински" />
+        <button class="btn alt">Отбележи {lost.length} като обработени</button></form></details>}
     {total > ORDERS_LIMIT && <p class="muted none">Показани са {ORDERS_LIMIT} от {total}. Останалите ще намерите с търсенето.</p>}
   </div>;
 };
 
 export const OrdersPage: FC<{ list: List; now: number; opened?: Opened; lost?: { w: Withdrawal; refusal?: Refusal; notice?: Notice }; notice?: Notice }> = ({ list, now, opened, lost, notice }) => {
   const o = opened?.detail.order, back = `${ORDERS}${query(list)}`;
-  const count = (k: string) => (k === 'otkazi' ? list.found.counts.otkazi! + list.lost.length : k ? list.found.counts[k]! : list.found.counts.n!);
+  const count = (k: string) => (k === 'otkazi' ? list.found.counts.otkazi! + list.lost.count : k ? list.found.counts[k]! : list.found.counts.n!);
   return <Shell here="zayavki" title={o ? `Заявка ${o.code}` : lost ? 'Отказ от договора' : 'Заявки'} open={!!o || !!lost}>
     <div class="hd2"><h1>Заявки</h1>
       <form class="find2" action={ORDERS} role="search">

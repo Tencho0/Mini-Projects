@@ -2,20 +2,22 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Proof of Concept. Само тестови данни. Не е production.
   "name": "istorii-poc",
+  // Акаунт „Muslim Shop“. Така нищо не може да се качи в друг акаунт.
+  "account_id": "e244e472710dc7df123f9eeffe3e3bb9",
   "main": "src/index.tsx",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
   "assets": { "directory": "./public" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "istorii-poc", "database_id": "local-only", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "istorii-poc", "database_id": "f8a312a5-2200-454b-8715-e98d26c5c727", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [
     { "binding": "MEDIA", "bucket_name": "istorii-poc-media", "jurisdiction": "eu" }
   ],
   "vars": {
-    "FIREBASE_PROJECT_ID": "replace-me",
-    "FIREBASE_API_KEY": "replace-me",
+    "FIREBASE_PROJECT_ID": "istorii-proba",
+    "FIREBASE_API_KEY": "AIzaSyDuc3w174jq5eWKdz4fCDE9Q-iUZ6AMxAU",
     // "0": сесия получават само адресите в тайната TEST_EMAILS
     "REGISTRATION_OPEN": "0"
   },

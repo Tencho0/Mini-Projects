@@ -38,6 +38,11 @@ export const accessLetter = (name: string | null, course: string): Note => ({
   body: `${hello(name)}\nПолучихме превода ви. Курсът „${course}“ ви чака в „Моите курсове“. Влезте с този имейл.\nПриятно гледане!`,
 });
 
+export const mistakeLetter = (name: string | null, course: string, code: string, waits: boolean, keepsAccess: boolean): Note => ({
+  subject: 'Поправка по вашата заявка',
+  body: `${hello(name)}\nПо грешка отбелязахме, че сме получили превода по заявка ${code} за „${course}“. ${keepsAccess ? 'Достъпът ви до курса остава.' : 'Още не сме, затова курсът засега е затворен.'} Извинете ни.\n${waits ? 'Заявката ви важи. Данните за превода са в „Профил“.' : 'Срокът на заявката е минал. Ако още искате курса, подайте нова.'} Ако вече сте превели, отговорете на този имейл.`,
+});
+
 export const refundLetter = (name: string | null, course: string, sum: string, keepsAccess: boolean): Note => ({
   subject: 'Върнахме ви сумата',
   body: `${hello(name)}\nВърнахме ви ${sum} с банков превод. Може да минат няколко дни, докато пристигнат.\nДостъпът ви до „${course}“ ${keepsAccess ? 'остава' : 'е спрян. Акаунтът ви остава'}.`,

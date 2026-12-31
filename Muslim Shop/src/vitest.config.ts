@@ -11,5 +11,6 @@ export default defineConfig({
       TEST_EMAILS: 'ana@example.com, boris@example.com,admin@example.com,new@example.com', ADMIN_GOOGLE_ID: '1000',
     } },
   }))],
-  test: { setupFiles: ['./test/setup.ts'] },
+  // Всеки файл пуска свой Workers процес. Без таван паметта не стига и подготовката на базата понякога увисва над 10 s.
+  test: { setupFiles: ['./test/setup.ts'], maxWorkers: 4, hookTimeout: 30_000 },
 });

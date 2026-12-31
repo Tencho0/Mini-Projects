@@ -4,3 +4,4 @@ node_modules/
 seed/media/
 public/auth/
 backups/
+.vitest/

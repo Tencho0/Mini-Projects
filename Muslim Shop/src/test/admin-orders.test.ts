@@ -315,3 +315,34 @@ it('кодът в страницата на човека води към зая�
   await act(o, 'paid', PAID);
   expect((await see(`/admin/potrebiteli/${id}`)).html.match(new RegExp(`href="/admin/zayavki/${o}">482919<`, 'g'))).toHaveLength(2);
 });
+
+describe('отбелязано по грешка', () => {
+  const SURE = { sure: '1' };
+  it('маха плащането и достъпа, заявката пак чака, а номерът на превода е свободен за правилната', async () => {
+    const { id, act, watch } = await two(), wrong = await put({ customer: id }), right = await put({ customer: await idOf('admin@example.com') });
+    await act(wrong, 'paid', { ...PAID, ref: 'AB12' }); expect(await watch()).toBe(206);
+    expect((await act(wrong, 'greshka')).status).toBe(422); expect(await watch()).toBe(206); // без потвърждение нищо
+    expect((await act(wrong, 'greshka', SURE)).headers.get('Location')).toContain('ok=greshka');
+    expect(await rowOf(wrong)).toMatchObject({ status: 'awaiting_payment', cancelled_at: null, paid_at: null, paid_cents: null, payment_ref: null, refunded_at: null });
+    expect(String((await rowOf(wrong)).admin_note)).toContain('19,90\u00a0€, номер AB12');
+    expect(await watch()).toBe(403); expect((await rights())[0]).toMatchObject({ revoke_reason: 'Плащането е отбелязано по грешка' });
+    expect((await act(right, 'paid', { ...PAID, ref: 'AB12' })).status).toBe(303);
+    expect((await act(wrong, 'greshka', SURE)).status).toBe(409); // втори път няма какво да се маха
+    await act(wrong, 'paid', PAID); expect(await watch()).toBe(206); // после истинското плащане пак отваря
+  });
+  it('изтекъл срок или друга чакаща заявка: става отменена', async () => {
+    const { id, act } = await two(), old = await put({ customer: id, status: 'paid', created: NOW - 20 * DAY });
+    expect((await act(old, 'greshka', SURE)).status).toBe(303); expect(await rowOf(old)).toMatchObject({ status: 'cancelled', cancelled_at: NOW });
+    const paid = await put({ customer: id, status: 'paid' }), other = await put({ customer: id });
+    expect((await act(paid, 'greshka', SURE)).status).toBe(303);
+    expect([(await rowOf(paid)).status, (await rowOf(other)).status]).toEqual(['cancelled', 'awaiting_payment']);
+  });
+  it('подарен достъп остава, а чакаща и върната заявка не се пипат', async () => {
+    const { id, act, watch } = await two();
+    await env.DB.prepare("INSERT INTO entitlements (customer_id, course_id, origin, reason, granted_by, granted_at) VALUES (?, 1, 'manual', 'подарък', 'x', 1)").bind(id).run();
+    const o = await put({ customer: id }); expect((await act(o, 'greshka', SURE)).status).toBe(409);
+    await act(o, 'paid', PAID); await act(o, 'greshka', SURE); expect(await watch()).toBe(206);
+    await act(o, 'paid', PAID); await act(o, 'refund', BACK);
+    expect((await act(o, 'greshka', SURE)).status).toBe(409); expect((await rowOf(o)).status).toBe('refunded');
+  });
+});

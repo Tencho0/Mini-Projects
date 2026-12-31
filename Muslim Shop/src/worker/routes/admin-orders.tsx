@@ -1,7 +1,7 @@
 import type { App, Ctx, Tools } from '../app';
 import { codeByRef, findOrder, findWithdrawal, looksMistyped, lostWithdrawals, LOST_LIMIT, searchOrders, searchWords, today, FILTERS, type AdminOrder } from '../db/admin-orders';
 import { isoDay } from '../domain/lessons';
-import { ADMIN_NOTE_MAX, NOTE_MAX, cancelOrder, dayTime, dismissWithdrawals, handleWithdrawal, markPaid, markRefunded, readCents, saveNote } from '../domain/payments';
+import { ADMIN_NOTE_MAX, NOTE_MAX, cancelOrder, dayTime, dismissWithdrawals, handleWithdrawal, markPaid, markRefunded, readCents, saveNote, undoPaid } from '../domain/payments';
 import { videoErrors } from '../domain/stats';
 import { price } from '../lib/text';
 import { ORDERS, OrdersPage, type List, type Refusal } from '../pages/admin-orders';
@@ -13,12 +13,13 @@ const DONE: Record<string, string> = {
   zapisano: 'Плащането е записано. Човекът вече имаше достъп до курса, затова не е даден втори.',
   varnato: 'Връщането е записано. По-долу се вижда дали човекът още има достъп.',
   otmenena: 'Заявката е отменена.',
+  greshka: 'Плащането е махнато и не влиза в „Числа“. По-долу се вижда в какво състояние е заявката и дали човекът още има достъп.',
   belezhka: 'Бележката е запазена.',
   razchisteni: 'Показаните откази с непознат код са отбелязани като обработени.',
   obraboten: 'Отказът е отбелязан като обработен.',
 };
 /** Стар адрес в историята не бива да твърди, че курсът е отворен, ако после сумата е върната. */
-const TRUE_FOR: Record<string, string> = { plateno: 'paid', zapisano: 'paid', varnato: 'refunded', otmenena: 'cancelled' };
+const TRUE_FOR: Record<string, string[]> = { plateno: ['paid'], zapisano: ['paid'], varnato: ['refunded'], otmenena: ['cancelled'], greshka: ['awaiting_payment', 'cancelled'] };
 const EARLY_S = 60 * 86400;
 
 /** „Днес“ и „Заявки“: плащане, връщане, отмяна, откази. Пази ги проверката в adminRoutes, затова се закача след нея. */
@@ -41,7 +42,7 @@ export function adminOrderRoutes(app: App, { render, now }: Tools) {
   const show = async (c: Ctx, id: number, o: { notice?: Notice; refusal?: Refusal } = {}, status: 200 | 409 | 422 = 200) => {
     const [list, detail] = await Promise.all([listOf(c), findOrder(db(c), id)]);
     if (!detail) return c.notFound();
-    const ok = c.req.query('ok') ?? '', stale = (TRUE_FOR[ok] ?? detail.order.status) !== detail.order.status;
+    const ok = c.req.query('ok') ?? '', stale = TRUE_FOR[ok]?.includes(detail.order.status) === false;
     const notice = o.notice ?? (stale ? null : good(c));
     return render(c, <OrdersPage list={list} now={now()} opened={{ detail, notice, refusal: o.refusal, done: stale ? '' : ok, me: me(c) }} />, status);
   };
@@ -127,6 +128,17 @@ export function adminOrderRoutes(app: App, { render, now }: Tools) {
     // Състоянието се чете наново: другият прозорец може току-що да го е сменил.
     return conflict(c, o.id, (await orderOf(c))?.status === 'refunded' ? 'Връщането по тази заявка вече е записано. Нищо не е записано втори път.'
       : 'Заявката не е платена и няма какво да се връща. Нищо не е променено.');
+  });
+
+  app.post('/admin/orders/:id{[0-9]+}/greshka', async (c) => {
+    const f = await c.req.parseBody(), o = await orderOf(c);
+    if (!o) return c.notFound();
+    if (o.status !== 'paid') return conflict(c, o.id, 'Тази заявка не е отбелязана като платена. Нищо не е променено.');
+    if (f.sure !== '1') return show(c, o.id, { refusal: { form: 'undo', errors: { sure: 'Първо проверете в банката и го потвърдете.' }, values: {} } }, 422);
+    const note = `Отбелязано по грешка: махнато е плащане от ${isoDay(o.paidAt!)} за ${price(o.paidCents!)}${o.paymentRef ? `, номер ${o.paymentRef}` : ''}.`;
+    if (!await undoPaid(db(c), { orderId: o.id, cents: o.paidCents!, at: o.paidAt!, note, by: me(c) }, now())) return conflict(c, o.id, 'Заявката току-що е променена от друг прозорец. Вижте сегашното ѝ състояние. Нищо не е променено.');
+    trace('undo', o.id);
+    return done(c, o.id, 'greshka');
   });
 
   app.post('/admin/orders/:id{[0-9]+}/cancel', async (c) => {

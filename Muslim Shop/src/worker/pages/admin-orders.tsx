@@ -1,7 +1,7 @@
 import type { FC, PropsWithChildren } from 'hono/jsx';
 import { ORDERS_LIMIT, type AdminOrder, type Found, type OrderDetail, type Withdrawal } from '../db/admin-orders';
 import { isoDay } from '../domain/lessons';
-import { accessLetter, mailtoOne, refundLetter, reminderLetter, withdrawalLetter, type Note } from '../domain/letters';
+import { accessLetter, mailtoOne, mistakeLetter, refundLetter, reminderLetter, withdrawalLetter, type Note } from '../domain/letters';
 import { ADMIN_NOTE_MAX, NOTE_MAX, centsText } from '../domain/payments';
 import { date, price } from '../lib/text';
 import { Shell, type Notice } from '../ui/admin';
@@ -22,7 +22,7 @@ const moment = (unix: number, now: number) => `${date(unix, now)} в ${clock(uni
 
 export interface List { found: Found; lost: { rows: Withdrawal[]; count: number }; q: string; filter: string; mistyped: boolean }
 /** Отказан формуляр: въведеното остава, а грешката е до полето си. */
-export interface Refusal { form: 'paid' | 'refund' | 'note' | 'handled'; id?: number; errors: Record<string, string>; values: Record<string, string>; /** Сума, различна от заявката: иска потвърждение. */ warning?: { text: string; cents: number } }
+export interface Refusal { form: 'paid' | 'refund' | 'undo' | 'note' | 'handled'; id?: number; errors: Record<string, string>; values: Record<string, string>; /** Сума, различна от заявката: иска потвърждение. */ warning?: { text: string; cents: number } }
 export interface Opened { detail: OrderDetail; notice: Notice; refusal?: Refusal; done?: string; me: string }
 
 const query = (l: List) => { const p = new URLSearchParams(); if (l.q) p.set('q', l.q); if (l.filter) p.set('s', l.filter); return p.size ? `?${p}` : ''; };
@@ -119,8 +119,9 @@ const One: FC<{ x: Opened; back: string; now: number }> = ({ x: { detail: d, not
   const { order: o, own } = d, state = STATE[o.status]!, open = o.status === 'awaiting_payment' || o.status === 'cancelled';
   const pending = d.withdrawals.filter((w) => w.handledAt === null);
   const letter = !o.email ? null : o.status === 'paid' && d.active ? accessLetter(o.payerName, o.course)
-    : o.status === 'refunded' ? refundLetter(o.payerName, o.course, price(o.refundedCents!), !!d.active) : null;
-  const fresh = !!letter && (done === 'plateno' || done === 'zapisano' || done === 'varnato');
+    : o.status === 'refunded' ? refundLetter(o.payerName, o.course, price(o.refundedCents!), !!d.active)
+      : done === 'greshka' ? mistakeLetter(o.payerName, o.course, o.code, o.status === 'awaiting_payment', !!d.active) : null;
+  const fresh = !!letter && (done === 'plateno' || done === 'zapisano' || done === 'varnato' || done === 'greshka');
   const history = [
     { at: o.createdAt, text: 'Подадена заявка' },
     ...(o.cancelledAt === null ? [] : [{ at: o.cancelledAt, text: o.cancelledAt >= o.expiresAt ? 'Отменена, минаха 14 дни без плащане' : 'Отменена' }]),
@@ -152,6 +153,11 @@ const One: FC<{ x: Opened; back: string; now: number }> = ({ x: { detail: d, not
       : <PaidForm o={o} now={now} hasAccess={!!d.active} refusal={r?.form === 'paid' ? r : undefined} />)}
     <div class="pan"><h3>Още действия</h3><ul class="set" role="list">
       {o.status === 'paid' && <RefundForm o={o} now={now} refusal={r?.form === 'refund' ? r : undefined} />}
+      {o.status === 'paid' && <Row title="Отбелязано по грешка" note="Ако плащането е записано погрешно" act="Поправи" open={r?.form === 'undo'}>
+        <p>Маха записаното плащане от {price(o.paidCents!)} и спира достъпа, даден по тази заявка. После отбележете правилната. Ако парите наистина са дошли и сте ги върнали, ползвайте „Връщане на пари“.</p>
+        <form method="post" action={`/admin/orders/${o.id}/greshka`}>
+          <Check id="us" name="sure" label="Проверих в банката: плащането тук е записано погрешно" error={r?.form === 'undo' ? r.errors.sure : undefined} focus={r?.form === 'undo'} />
+          <button class="btn">Махни плащането</button></form></Row>}
       {letter && !fresh && <Row title={o.status === 'paid' ? 'Имейл, че достъпът е готов' : 'Имейл за върнатата сума'} note="Ако още не сте писали" act="Подготви"><Letter to={o.email!} letter={letter} /></Row>}
       {o.status === 'awaiting_payment' && o.email && o.createdAt <= now - REMIND_AFTER_S && <Row title="Напомняне" note="Минаха поне 3 дни без плащане" act="Подготви">
         <p>Изпраща се само веднъж. После го запишете в бележката.</p><Letter to={o.email} letter={reminderLetter(o.payerName, o.course, o.code, price(o.amountCents))} /></Row>}

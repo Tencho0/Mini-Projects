@@ -66,6 +66,22 @@ export async function markRefunded(db: D1Database, r: Refund, now: number): Prom
   return !o ? 'missing' : o.status === 'refunded' ? 'already' : 'unpaid';
 }
 
+/**
+ * Плащане, отбелязано по грешка. Маха се, все едно не е било записвано: не е връщане и не влиза в „Числа“.
+ * Заявката пак чака, ако срокът ѝ тече и човекът няма друга чакаща за същия курс. Иначе е отменена, а закъснял превод пак се приема.
+ */
+export async function undoPaid(db: D1Database, u: { orderId: number; cents: number; at: number; note: string; by: string }, now: number): Promise<boolean> {
+  const [, done] = await db.batch([
+    revokeByOrder(db, { orderId: u.orderId, reason: 'Плащането е отбелязано по грешка', by: u.by }, now), // пак преди смяната на състоянието
+    db.prepare(`UPDATE orders SET (status, cancelled_at) = (SELECT CASE WHEN waits THEN 'awaiting_payment' ELSE 'cancelled' END, CASE WHEN waits THEN NULL ELSE COALESCE(orders.cancelled_at, ?3) END
+                    FROM (SELECT orders.expires_at > ?3 AND orders.customer_id IS NOT NULL AND NOT EXISTS
+                      (SELECT 1 FROM orders x WHERE x.customer_id = orders.customer_id AND x.course_id = orders.course_id AND x.status = 'awaiting_payment') AS waits)),
+                  payment_method = NULL, payment_ref = NULL, paid_cents = NULL, paid_at = NULL, admin_note = ${ADD_NOTE}
+                 WHERE id = ?1 AND status = 'paid' AND paid_cents = ?4 AND paid_at = ?5`).bind(u.orderId, u.note, now, u.cents, u.at),
+  ]);
+  return done!.meta.changes > 0;
+}
+
 export async function cancelOrder(db: D1Database, id: number, now: number): Promise<'ok' | 'not_waiting' | 'missing'> {
   const r = await db.prepare("UPDATE orders SET status = 'cancelled', cancelled_at = ? WHERE id = ? AND status = 'awaiting_payment'").bind(now, id).run();
   if (r.meta.changes > 0) return 'ok';

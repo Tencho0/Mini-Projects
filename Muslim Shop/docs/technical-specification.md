@@ -159,18 +159,19 @@ flowchart LR
 **Структура на кода**
 
 ```text
-src/
-  index.tsx          маршрути, middleware, cron
-  pages/             course, login, order, my-courses, lesson, profile, withdrawal, legal, admin
-  domain/            access, orders, entitlements, lessons, metrics
-  db/                заявки към D1
-  lib/               firebase-token, session, payment-code, video-response
-client/login.ts      единственият файл с Firebase SDK, събира се в public/login.js
-public/              style.css, player.js, copy.js, fonts/, covers/
-migrations/          SQL за D1
-seed/                курсове и уроци като данни; зареждат се с команда, повторното пускане обновява, а не дублира
-test/
-wrangler.jsonc
+src/                 проектът; командите се пускат оттук
+  worker/
+    index.tsx, app.tsx  маршрути, middleware, cron
+    pages/, ui/      страници и общите им части
+    domain/          access, events, orders, entitlements, lessons, metrics
+    db/              заявки към D1
+    lib/             firebase-token, session, payment-code, video-response
+  client/login.ts    единственият файл с Firebase SDK, събира се в public/login.js
+  public/            style.css, count.js, player.js, copy.js, help.js, fonts/, img/
+  migrations/        SQL за D1
+  seed/              курсове и уроци като данни; зареждат се с команда, повторното пускане обновява, а не дублира
+  scripts/, test/
+  wrangler.jsonc
 ```
 
 Правилата са в `domain/`, за да може страница, API и бъдещ webhook да ползват едни и същи функции. Две от тях са ключови:
@@ -183,7 +184,7 @@ wrangler.jsonc
 ```jsonc
 {
   "name": "istorii",
-  "main": "src/index.tsx",
+  "main": "worker/index.tsx",
   "workers_dev": true,
   "preview_urls": false,
   "assets": { "directory": "./public" },
@@ -225,6 +226,7 @@ CREATE TABLE courses (
   id              INTEGER PRIMARY KEY,
   slug            TEXT NOT NULL UNIQUE,
   title           TEXT NOT NULL,
+  subtitle        TEXT NOT NULL DEFAULT '',   -- „От Адем до Юсуф“; кратко име в пътя към страницата
   description     TEXT NOT NULL DEFAULT '',
   price_cents     INTEGER NOT NULL CHECK (price_cents > 0),
   is_published    INTEGER NOT NULL DEFAULT 0 CHECK (is_published IN (0,1)),
@@ -239,7 +241,8 @@ CREATE TABLE lessons (
   course_id     INTEGER NOT NULL REFERENCES courses(id),
   slug          TEXT NOT NULL CHECK (slug <> 'zayavka'), -- запазен адрес
   position      INTEGER NOT NULL,
-  title         TEXT NOT NULL,
+  title         TEXT NOT NULL,              -- „Адем (мир на него)“; скобите се показват по-дребно
+  subtitle      TEXT NOT NULL DEFAULT '',   -- „Първият човек“
   description   TEXT NOT NULL DEFAULT '',
   transcript    TEXT NOT NULL DEFAULT '',   -- преразказ към безплатния урок
   sources_json  TEXT NOT NULL DEFAULT '[]', -- [{"type":"quran|hadith|tafsir","ref":"…","note":"…"}]
@@ -357,6 +360,11 @@ CREATE TABLE events (
 CREATE INDEX events_created ON events(created_at);
 -- Всяко събитие се брои веднъж за едно отваряне (INSERT OR IGNORE).
 CREATE UNIQUE INDEX events_once ON events(view_id, name, pct);
+
+CREATE TABLE event_days (                   -- опити за запис на ден (дни от 1970 г., UTC)
+  day       INTEGER PRIMARY KEY,
+  attempts  INTEGER NOT NULL
+);
 ```
 
 **Важни правила**
@@ -617,7 +625,7 @@ Wrangler качва файлове до 315 MB [S33]. Няма качване п
 
 ### 8.2. Вграждане
 
-1. Worker поставя в страницата нов `view_id` (`crypto.randomUUID()`), `course_id` и почистения `source`: до 40 знака от `[a-z0-9-]`. Останалите параметри, например `fbclid`, се пренебрегват.
+1. Worker поставя в страницата нов `view_id` (`crypto.randomUUID()`), `course_id` и почистения `source`: до 40 знака от `[a-z0-9-]`. Останалите параметри, например `fbclid`, се пренебрегват. Източникът се предава към началната, курса и урока, а „Копирай линка“ го маха.
 2. `player.js` държи `view_id` само в паметта на страницата. Няма cookie, `localStorage` или пръстов отпечатък.
 3. Събитията се изпращат веднага, с `fetch` и `keepalive`:
 
@@ -625,7 +633,7 @@ Wrangler качва файлове до 315 MB [S33]. Няма качване п
 { "name": "free_progress", "view_id": "0f8c…", "course_id": 1, "source": "tt-adem", "lesson_id": 1, "pct": 50 }
 ```
 
-4. Сървърът допълва `app` от User-Agent и часа и записва с `INSERT OR IGNORE`. Не записва IP и User-Agent. Над 20 000 събития за деня спира да записва, за да останат записи в D1 за заявки и вход. Проверката е евтина: разликата между последното `id` и първото за деня.
+4. Сървърът допълва `app` от User-Agent и часа и записва с `INSERT OR IGNORE`. Не записва IP и User-Agent. Над 15 000 опита за деня спира да записва, за да останат записи в D1 за заявки и вход. Опитите се броят в `event_days`, а не по редовете: „Не ме брой“ трие редове и таванът би се заобиколил.
 5. `view_id` не се пренася към акаунта или заявката.
 6. „Не ме брой“ спира събитията и извиква `/api/events/optout`.
 7. Тестовите поръчки се отбелязват с `is_test` от администраторския екран. Тестовите отваряния с `?s=test` не се записват.
@@ -761,7 +769,7 @@ SELECT
 | Акаунтът остава на Workers Free | Най-много 100 000 заявки на ден за целия акаунт, после спиране | Преди всяко отваряне |
 | Файловете се достигат само през Worker, с най-много 2 операции на заявка | 100 000 × 31 × 2 = 6,2 млн. операции, под безплатните 10 млн. | Автоматичен тест |
 | Кодът на Worker само чете от R2 | Обемът не може да нарасне от посетител | Автоматичен тест |
-| Качване само през `npm run upload` | Отказва над общо 5 GB, а безплатни са 10 GB | Скриптът чете заетото място. Показателят може да закъснее, затова запасът е двоен |
+| Качване само през `npm run upload` | Отказва над общо 5 GB, а безплатни са 10 GB | Скриптът чете заетото място. Показателят закъснява, затова запасът е двоен, а качените файлове се помнят и в `uploads.json` |
 | `r2.dev`, публичен достъп и S3 ключове са изключени. Само Standard storage | Няма втори вход към файловете. Infrequent Access няма безплатна квота | Преди всяко отваряне |
 | Конфигурацията допуска само проверените услуги | Нова платена услуга не може да влезе незабелязано | Автоматичен тест |
 | Firebase остава на Spark без платежен метод и без Identity Platform | Няма какво да се таксува | Преди всяко отваряне |

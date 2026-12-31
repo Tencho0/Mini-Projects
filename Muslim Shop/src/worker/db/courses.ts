@@ -1,0 +1,36 @@
+export interface Source { ref: string; note?: string }
+export interface Lesson {
+  id: number; slug: string; position: number; title: string; subtitle: string; description: string; transcript: string;
+  sources: Source[]; isFree: boolean; published: boolean; dueAt: number | null; publishedAt: number | null; durationS: number | null;
+}
+export interface Course {
+  id: number; slug: string; title: string; subtitle: string; description: string; priceCents: number; salesOpen: boolean; bookletReady: boolean; lessons: Lesson[];
+}
+interface CourseRow { id: number; slug: string; title: string; subtitle: string; description: string; price_cents: number; sales_open: number; booklet_key: string | null }
+interface LessonRow {
+  id: number; course_id: number; slug: string; position: number; title: string; subtitle: string; description: string; transcript: string;
+  sources_json: string; is_free: number; status: string; due_at: number | null; published_at: number | null; duration_s: number | null;
+}
+
+/** Публикуваните курсове с уроците им, или само курсът с този адрес. */
+export async function publishedCourses(db: D1Database, slug: string | null = null): Promise<Course[]> {
+  const [courses, lessons] = await db.batch([
+    db.prepare(`SELECT id, slug, title, subtitle, description, price_cents, sales_open, booklet_key
+                  FROM courses WHERE is_published = 1 AND (?1 IS NULL OR slug = ?1) ORDER BY id`).bind(slug),
+    db.prepare(`SELECT l.id, l.course_id, l.slug, l.position, l.title, l.subtitle, l.description, l.transcript,
+                       l.sources_json, l.is_free, l.status, l.due_at, l.published_at, l.duration_s
+                  FROM lessons l JOIN courses c ON c.id = l.course_id
+                 WHERE c.is_published = 1 AND (?1 IS NULL OR c.slug = ?1) ORDER BY l.course_id, l.position`).bind(slug),
+  ]) as unknown as [D1Result<CourseRow>, D1Result<LessonRow>];
+  return courses.results.map((c) => ({
+    id: c.id, slug: c.slug, title: c.title, subtitle: c.subtitle, description: c.description,
+    priceCents: c.price_cents, salesOpen: c.sales_open === 1, bookletReady: c.booklet_key !== null,
+    lessons: lessons.results.filter((l) => l.course_id === c.id).map((l) => ({
+      id: l.id, slug: l.slug, position: l.position, title: l.title, subtitle: l.subtitle, description: l.description,
+      transcript: l.transcript, sources: JSON.parse(l.sources_json) as Source[], isFree: l.is_free === 1,
+      published: l.status === 'published', dueAt: l.due_at, publishedAt: l.published_at, durationS: l.duration_s,
+    })),
+  }));
+}
+
+export const freeLesson = (c: Course) => c.lessons.find((l) => l.isFree && l.published);

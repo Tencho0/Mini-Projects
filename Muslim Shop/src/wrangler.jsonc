@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "istorii",
+  // Акаунт „Muslim Shop“. Така нищо не може да се качи в друг акаунт.
+  "account_id": "e244e472710dc7df123f9eeffe3e3bb9",
+  "main": "worker/index.tsx",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./public" },
+  // Базата и хранилището още не са създадени в облака. Локално номерът не се ползва.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "shop", "database_id": "local-only", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "shop-media", "jurisdiction": "eu" }
+  ],
+  "vars": {
+    // Всичко освен "production" е проба: noindex и бележка най-долу.
+    "STAGE": "test",
+    "CONTACT_EMAIL": "pomosht@example.com",
+    // Празен адрес = връзката не се показва.
+    "TIKTOK_URL": "",
+    "FACEBOOK_URL": "",
+    "YOUTUBE_URL": ""
+  },
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}

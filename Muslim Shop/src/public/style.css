@@ -890,7 +890,7 @@ details p {
   height: auto;
 }
 footer {
-  border-top: 1px solid #d9e5e7;
+  background: var(--sky);
 }
 footer .wrap {
   padding-block: 56px 36px;
@@ -2189,6 +2189,22 @@ progress.bar::-moz-progress-bar {
 }
 .way.day .done:before {
   color: #fff;
+}
+.rev {
+  margin-top: 36px;
+}
+.rev figure {
+  margin-top: 20px;
+  text-align: center;
+}
+.rev .qr {
+  display: block;
+  width: min(100%, 259px);
+  margin: 0 auto 6px;
+  background: #fff;
+}
+.rev figcaption > * {
+  display: block;
 }
 .gap1 {
   margin-top: 8px;

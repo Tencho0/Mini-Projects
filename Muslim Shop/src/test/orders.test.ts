@@ -99,6 +99,15 @@ describe('формуляр (FR-14, FR-18)', () => {
       expect(page.html).toContain('още не превеждайте'); expect(page.html).not.toContain('Основание');
     } finally { console.error = old; }
   });
+  it('Revolut се показва само с правилен профил, с кода и сумата до него', async () => {
+    const a = await ana(), code = await a.order();
+    const see = async (path: string, tag?: string) => (await text(await a.h.req(path, {}, a.cookie, { REVOLUT_TAG: tag } as { REVOLUT_TAG: string }))).html;
+    const on = await see(`/zayavka/${code}`, '@Proba1');
+    expect(on).toContain('href="https://revolut.me/proba1"'); expect(on).toContain(`само кода <b>${code}</b>`); expect(on).toContain('Основание');
+    expect(on).toContain('class="qr"'); expect(on).toContain('>@proba1</b>');
+    for (const bad of [undefined, '', 'про ба', 'a/../b', 'x"y']) expect(await see(`/zayavka/${code}`, bad)).not.toContain('evolut');
+    for (const p of ['/kursove/a', '/usloviya', '/pomosht']) { expect(await see(p, 'proba1')).toContain('Revolut'); expect(await see(p)).not.toContain('evolut'); }
+  });
   it('скрит и непознат курс: 404', async () => {
     const a = await ana();
     for (const k of ['c', 'nyama']) { expect((await a.get(`/kursove/${k}/zayavka`)).status).toBe(404); expect((await a.post(GOOD, `/kursove/${k}/zayavka`)).status).toBe(404); }
@@ -242,7 +251,7 @@ describe('отказ от договора (FR-31)', () => {
     const h = harness(), w = (n: number) => ({ code: String(n), name: 'x', email: 'x@example.com' });
     for (let i = 0; i < 30; i++) expect(await recordWithdrawal(env.DB, w(i), NOW - 3599 + i)).not.toBeNull();
     const full = await send(h, { ...W, stapka: 'potvardi' });
-    expect(full.status).toBe(429); expect(full.html).toContain('mailto:pomosht@example.com'); expect(full.html).toContain('482919'); expect(await count('withdrawals')).toBe(30);
+    expect(full.status).toBe(429); expect(full.html).toContain(`mailto:${env.CONTACT_EMAIL}`); expect(full.html).toContain('482919'); expect(await count('withdrawals')).toBe(30);
     expect(await recordWithdrawal(env.DB, w(5), NOW)).toBe(NOW - 3599 + 5); // вече приетият си остава приет
     h.state.now = NOW + 1;
     expect((await send(h, { ...W, stapka: 'potvardi' })).status).toBe(200);

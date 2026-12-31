@@ -67,7 +67,7 @@ export const Library: FC<{ site: Site; courses: MyCourse[]; waiting?: MyOrder; s
     </> : (
       <section class="sky"><div class="wrap ordr">
         {waiting ? <>
-          <div class="in1"><h1>Чакаме плащането ви</h1><p>Курсът ще се появи тук, щом потвърдим превода. Обикновено до 24 часа.</p></div>
+          <div class="in1"><h1>Чакаме плащането ви</h1><p>Курсът ще се появи тук, щом потвърдим плащането. Обикновено до 24 часа.</p></div>
           <div class="card"><h2>{waiting.course}</h2><p class="gap1">Заявка {waiting.code}, {price(waiting.amountCents)}</p>
             <p class="gap2"><a class="btn" href={`/zayavka/${waiting.code}`}>Виж заявката</a></p></div>
         </> : <>

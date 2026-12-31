@@ -26,7 +26,7 @@ sql(`INSERT INTO courses (id, slug, title, subtitle, price_cents, is_published, 
   ${other(2, '100008', 'paid', 'NULL')} ${other(3, '100016', 'paid', '5')} ${other(4, '100024', 'refunded', '5')} ${other(5, '100032', 'awaiting_payment')}`);
 const server = spawn(process.execPath, [WRANGLER, 'dev', 'test/e2e-server.ts', '--port', String(PORT), '--persist-to', STORE, '--show-interactive-dev-session=false',
   '--var', `JWKS_B64:${btoa(JSON.stringify(fb.jwks))}`, '--var', `FAKE_FIREBASE:${fb.url}`, '--var', `FIREBASE_PROJECT_ID:${PROJECT}`, '--var', 'REGISTRATION_OPEN:1', '--var', 'ADMIN_GOOGLE_ID:1000',
-  '--var', 'PAYEE_NAME:Проба Пробова', '--var', 'IBAN:BG00TEST00000000000000'],
+  '--var', 'PAYEE_NAME:Проба Пробова', '--var', 'IBAN:BG00TEST00000000000000', '--var', 'REVOLUT_TAG:probaprobovapro1'],
 { stdio: ['ignore', 'pipe', 'pipe'] });
 let output = '';
 for (const s of [server.stdout, server.stderr]) s.on('data', (d) => { output += d; });

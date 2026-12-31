@@ -2,6 +2,7 @@ import type { FC } from 'hono/jsx';
 import type { Course, Lesson } from '../db/courses';
 import { freeLesson } from '../db/courses';
 import type { MyCourse } from '../domain/library';
+import { revolut } from '../domain/orders';
 import type { Env } from '../env';
 import { lessonsText, price, splitName, upperFirst } from '../lib/text';
 import { Layout, OurChannel, type Site } from '../ui/layout';
@@ -30,7 +31,7 @@ const Q: FC<{ q: string; open?: boolean; children?: unknown }> = ({ q, open, chi
 
 export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: string; source: string | null; /** Само при право върху курса. */ mine?: MyCourse }> = ({ site, course: c, now, viewId, source, mine }) => {
   const free = freeLesson(c), owned = mine !== undefined, my = mine?.lessons.find((l) => l.id === free?.id);
-  const total = c.lessons.length;
+  const total = c.lessons.length, how = revolut(site.env) ? 'с банков превод или през Revolut' : 'с банков превод';
   const ready = c.lessons.filter((l) => l.published).length;
   const cost = price(c.priceCents);
   return (
@@ -86,11 +87,11 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
             <ul class="incl" role="list">
               <li><b>{total} анимирани {total === 1 ? 'урок' : 'урока'}</b><span>Около 10 минути всеки. На телефон, таблет или компютър</span></li>
               <li><b>PDF книжка</b><span>{!c.bookletReady && 'Още се подготвя. '}Историите и източниците за четене заедно с децата</span></li>
-              <li><b>Без абонамент</b><span>Плащате веднъж, с банков превод</span></li>
+              <li><b>Без абонамент</b><span>Плащате веднъж, {how}</span></li>
             </ul>
             {owned ? <p class="ok">Имате достъп до целия курс.</p> : <p class="price"><b>{cost}</b></p>}
             {c.salesOpen && !owned && <ol class="steps" role="list">
-              <li>Влизате с имейл</li><li>Превеждате {cost} по банков път</li>
+              <li>Влизате с имейл</li><li>Плащате {cost} {how}</li>
               <li>Получавате достъп, обикновено до 24{'\u00a0'}часа, след като преводът пристигне</li>
             </ol>}
             <Order course={c} env={site.env} owned={owned} />
@@ -105,7 +106,7 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
             <Q q="Подходящо ли е за деца?">Пуснете безплатния урок и преценете. С по-малки деца е най-добре да гледате заедно.</Q>
             <Q q="Какво става, ако урок закъснее?">Пишем на всички купили причината и новия срок.</Q>
             <Q q="Мога ли да гледам от друг телефон?">{c.salesOpen ? 'Да. Влизате със своя имейл и продължавате оттам, докъдето сте стигнали.' : 'Безплатният урок се гледа от всяко устройство. Когато отворим поръчките, в курса ще влизате със своя имейл от телефон, таблет или компютър.'}</Q>
-            <Q q="Как се плаща и кога получавам достъп?">{c.salesOpen ? 'С банков превод. Отваряме курса, щом потвърдим превода.' : 'Поръчките още не са отворени. Ще се плаща с банков превод, а курсът ще се отваря, щом потвърдим превода.'}</Q>
+            <Q q="Как се плаща и кога получавам достъп?">{c.salesOpen ? `${upperFirst(how)}. Отваряме курса, щом потвърдим плащането.` : `Поръчките още не са отворени. Ще се плаща ${how}, а курсът ще се отваря, щом потвърдим плащането.`}</Q>
             <Share id="adr" />
           </div>
         </div>

@@ -45,7 +45,7 @@ export const mistakeLetter = (name: string | null, course: string, code: string,
 
 export const refundLetter = (name: string | null, course: string, sum: string, keepsAccess: boolean): Note => ({
   subject: 'Върнахме ви сумата',
-  body: `${hello(name)}\nВърнахме ви ${sum} с банков превод. Може да минат няколко дни, докато пристигнат.\nДостъпът ви до „${course}“ ${keepsAccess ? 'остава' : 'е спрян. Акаунтът ви остава'}.`,
+  body: `${hello(name)}\nВърнахме ви ${sum}. Може да минат няколко дни, докато пристигнат.\nДостъпът ви до „${course}“ ${keepsAccess ? 'остава' : 'е спрян. Акаунтът ви остава'}.`,
 });
 
 export const withdrawalLetter = (name: string | null, when: string, refund: boolean): Note => ({

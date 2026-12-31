@@ -28,6 +28,12 @@ export function payee(env: Env): { name: string; iban: string } | null {
   return name && iban ? { name, iban } : null;
 }
 
+/** Адресът за плащане през Revolut. Сгрешен профил се пропуска: парите биха отишли при непознат. */
+export function revolut(env: Env): string | null {
+  const tag = (env.REVOLUT_TAG ?? '').trim().replace(/^@/, '').toLowerCase();
+  return /^[a-z0-9]{3,20}$/.test(tag) ? `https://revolut.me/${tag}` : null;
+}
+
 type Form = Record<string, unknown>;
 const line = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
 /** Грешките са по името на полето. Празен обект: всичко е наред. */

@@ -150,7 +150,7 @@ describe('Google и грешки', () => {
     for (const p of ['/', '/kursove/a', '/kursove/a/parvi']) {
       const down = await page(p, { DB });
       expect(down.status).toBe(503);
-      expect(down.html).toContain('pomosht@example.com');
+      expect(down.html).toContain(env.CONTACT_EMAIL);
       expect(down.html).not.toContain('тайна');
     }
     expect((await req('/video/a/parvi', {}, { DB })).status).toBe(503);

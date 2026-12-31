@@ -28,6 +28,7 @@ it.each<[string, (c: Config) => void, RegExp]>([
   ['пробен Firebase', (c) => { c.env.production.vars.FIREBASE_PROJECT_ID = 'istorii-proba'; }, /Firebase/],
   ['примерен имейл', (c) => { c.env.production.vars.CONTACT_EMAIL = 'pomosht@example.com'; }, /примерен/],
   ['грешен STAGE', (c) => { c.env.production.vars.STAGE = 'staging'; }, /STAGE/],
+  ['Revolut в публичния файл', (c) => { c.env.production.vars.REVOLUT_TAG = 'proba'; }, /REVOLUT_TAG/],
   ['IBAN в публичния файл', (c) => { c.env.production.vars.IBAN = 'BG'; }, /IBAN/],
 ])('отказва: %s', (_n, breakIt, reason) => {
   const c = ready(); breakIt(c);

@@ -1,11 +1,12 @@
 import type { Child, FC, PropsWithChildren } from 'hono/jsx';
 import type { Course } from '../db/courses';
 import type { MyOrder } from '../db/orders';
-import { CONSENTS, NAME_MAX, payee, type OrderForm } from '../domain/orders';
+import { CONSENTS, NAME_MAX, payee, revolut, type OrderForm } from '../domain/orders';
 import { date, price } from '../lib/text';
 import { Check, Field, firstBad } from '../ui/form';
 import { Layout, OurChannel, type Site } from '../ui/layout';
 import { Cover, Icon, courseUrl } from '../ui/parts';
+import { Qr } from '../ui/qr';
 import { PAYMENT_ANSWERS } from './help';
 
 /** Заглавие и обяснение вляво, карта вдясно. */
@@ -54,7 +55,7 @@ export const OrderFormPage: FC<{ site: Site; course: Course; email: string; now:
               {before}{x.key === 'terms' && <a class="lk" href="/usloviya" target="_blank" rel="noopener">условията</a>}{after}
             </Check>;
           })}</div>
-          <p class="note"><b>Общо {price(c.priceCents)}.</b> След това ще видите данните за банков превод. Тук не се плаща с карта.</p>
+          <p class="note"><b>Общо {price(c.priceCents)}.</b> След това ще видите данните за {revolut(site.env) ? 'банков превод и за Revolut' : 'банков превод'}. В нашия сайт не се въвежда карта.</p>
           <button class="btn">Поръчка със задължение за плащане</button>
         </form>
       </div><Summary course={c} now={now} /></div>
@@ -93,14 +94,14 @@ const Track: FC<{ steps: [mark: 'd' | 'n' | undefined, title: string, note: stri
 
 interface Props { site: Site; order: MyOrder; course: Course | undefined; email: string; now: number }
 const Waiting: FC<Props & { note: string }> = ({ site, order: o, email, now, note }) => {
-  const to = payee(site.env), sum = price(o.amountCents);
+  const to = payee(site.env), sum = price(o.amountCents), rev = revolut(site.env);
   if (!to) return (
     <Screen site={site} title="Данните за превода временно ги няма" text="Заявката ви е запазена. Моля, още не превеждайте." note={note}>
       <h2>Пишете ни</h2><p class="gap1">Посочете кода {o.code} и ще ви изпратим данните.</p><p class="gap2"><a class="btn" href="/pomosht#pishete-ni">Пишете ни</a></p>
     </Screen>
   );
   return (
-    <Screen site={site} title={`Преведете ${sum}`} text="Въведете тези данни в банковото си приложение." note={note} scripts={['/copy.js']}
+    <Screen site={site} title={`Преведете ${sum}`} text={rev ? 'Изберете банков превод или Revolut.' : 'Въведете тези данни в банковото си приложение.'} note={note} scripts={['/copy.js']}
       track={<Track steps={[['d', 'Заявката е приета', `Важи до ${date(o.expiresAt, now)}`], ['n', 'Чакаме плащането ви', 'Сега е ваш ред'], [undefined, 'Отваряме курса', 'Обикновено до 24 часа, след като преводът пристигне']]} />}
       after={<div class="wrap acc2"><section class="row"><h2>След превода</h2><div>
         <p>Готови сте, няма какво да отбелязвате тук. Ще ви пишем на <b class="any">{email}</b>, когато курсът е отворен. Можете да затворите страницата, заявката ви стои в <a class="lk" href="/profil">Профил</a>.</p>
@@ -113,6 +114,10 @@ const Waiting: FC<Props & { note: string }> = ({ site, order: o, email, now, not
         <Row id="suma" label="Сума" value={sum} copy={sum.replace(/[^\d,]/g, '')} />
         <Row id="osnovanie" label="Основание" value={o.code} small="Само този код, без други думи. По него ви намираме." />
       </dl>
+      {rev && <section class="rev"><h2>Или с Revolut</h2>
+        <p class="gap1">Напишете сумата <b>{sum}</b>, а в полето за бележка („Note“) само кода <b>{o.code}</b>. Платете от своята Revolut сметка, не с карта. Нямате Revolut? Ползвайте банковия превод.</p>
+        <p class="gap2"><a class="btn alt" href={rev} target="_blank" rel="noopener noreferrer">Плати с Revolut</a></p>
+        <figure><Qr url={rev} label="QR код за плащане през Revolut" /><figcaption><b class="any">@{rev.split('/').pop()}</b><span class="muted">Сканирайте с телефона си</span></figcaption></figure></section>}
     </Screen>
   );
 };

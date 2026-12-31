@@ -125,7 +125,7 @@ const One: FC<{ x: Opened; back: string; now: number }> = ({ x: { detail: d, not
   const history = [
     { at: o.createdAt, text: 'Подадена заявка' },
     ...(o.cancelledAt === null ? [] : [{ at: o.cancelledAt, text: o.cancelledAt >= o.expiresAt ? 'Отменена, минаха 14 дни без плащане' : 'Отменена' }]),
-    ...(o.paidAt === null ? [] : [{ at: o.paidAt, text: `Платени ${price(o.paidCents!)} с банков превод${o.paymentRef ? `, номер ${o.paymentRef}` : ''}` }]),
+    ...(o.paidAt === null ? [] : [{ at: o.paidAt, text: `Платени ${price(o.paidCents!)}${o.paymentRef ? `, номер ${o.paymentRef}` : ''}` }]),
     ...(own ? [{ at: own.grantedAt, text: `Даден достъп, ${who(own.grantedBy, me)}` }] : []),
     ...(own?.revokedAt ? [{ at: own.revokedAt, text: `Отнет достъп, ${who(own.revokedBy, me)}. Причина: ${own.revokeReason}` }] : []),
     ...(o.refundedAt === null ? [] : [{ at: o.refundedAt, text: `Върнати ${price(o.refundedCents!)}, записано ${who(o.refundedBy, me)}` }]),

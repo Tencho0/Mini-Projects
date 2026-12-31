@@ -182,10 +182,11 @@ Web API key не е тайна: той стои в страницата за в�
 | D1 | `shop-local`, **не е създадена** (`database_id: local-only`) |
 | R2 | `shop-media-local`, юрисдикция `eu`, **не е създадено** |
 | `STAGE` | `test`: скрит от Google, с бележка най-долу. Истинският сайт е `production` |
-| `CONTACT_EMAIL` | `pomosht@example.com`, **примерен** |
+| `CONTACT_EMAIL` | `muslim.shop.stories@gmail.com`, публичният имейл на магазина |
 | `TIKTOK_URL`, `FACEBOOK_URL`, `YOUTUBE_URL` | Празни. Празен адрес не се показва |
 | Събития на ден | До 10 000 опита, после записването спира (`worker/domain/events.ts`) |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY` | Пробният проект `istorii-proba` от раздел 3. Истинският сайт ще има отделен |
+| `REVOLUT_TAG` | По желание. Стои само в `.dev.vars`, а в облака е тайна. Празно: само банков превод |
 | `PAYEE_NAME`, `IBAN` | На компютъра са измислени. В облака са **тайни**, защото хранилището е публично |
 | Нощна задача | Всеки ден в 02:00 UTC (`triggers.crons`): изтекли заявки и стари лични данни |
 | Резервни копия | `npm run backup`, в `src/backups/`, извън git, шифровани с парола на собственика |

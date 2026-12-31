@@ -6,6 +6,7 @@
 
 - [ ] Писмен отговор от юрист и счетоводител: [въпросите](vaprosi-za-yurist.md)
 - [ ] Одобрени „Условия“, „Поверителност“ и текстове при поръчка
+- [ ] Revolut профилът е Pro или Business и е на продавача, а счетоводителят е потвърдил какъв документ се издава, ако някой плати с карта през него. Иначе `REVOLUT_TAG` остава празен и сайтът показва само банков превод
 - [ ] Продавач, получател на превода и IBAN. Името трябва да съвпада със сметката, защото банките го сверяват
 - [ ] Истинска програма, дати, преразказ и източници, прегледани от човек с познания
 - [ ] Одобрена корица и снимки. Няма изобразени пророци, ангели и сподвижници
@@ -27,7 +28,7 @@
 
 1. `npx wrangler d1 create shop-staging --jurisdiction eu` и `npx wrangler r2 bucket create shop-media-staging --jurisdiction eu`. Номерът на базата се записва в `wrangler.jsonc`, `env.staging`.
 2. `npm run deploy -- staging`
-3. `npx wrangler secret put <име> --env staging` за `PAYEE_NAME`, `IBAN`, `TEST_EMAILS` и `ADMIN_GOOGLE_ID`. В пробната среда получателят и IBAN остават измислени.
+3. `npx wrangler secret put <име> --env staging` за `PAYEE_NAME`, `IBAN`, по желание `REVOLUT_TAG`, `TEST_EMAILS` и `ADMIN_GOOGLE_ID`. В пробната среда получателят и IBAN остават измислени.
 4. `npm run seed -- staging`, после `npm run upload -- <файл> <ключ> staging` за късо пробно видео.
 5. Firebase: адресът в Authorized domains, `https://<адрес>/akaunt` като action URL.
 6. `ADMIN_GOOGLE_ID`: как се намира пише в `src/README.md`.

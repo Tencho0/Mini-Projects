@@ -19,7 +19,7 @@
   "vars": {
     // Всичко освен "production" е проба: noindex и бележка най-долу.
     "STAGE": "test",
-    "CONTACT_EMAIL": "pomosht@example.com",
+    "CONTACT_EMAIL": "muslim.shop.stories@gmail.com",
     // Измислени. Истинските никога не се пишат тук: хранилището е публично.
     "PAYEE_NAME": "Проба Пробова",
     "IBAN": "BG00TEST00000000000000",
@@ -48,7 +48,7 @@
         { "binding": "MEDIA", "bucket_name": "shop-media-staging", "jurisdiction": "eu" }
       ],
       "vars": {
-        "STAGE": "staging", "CONTACT_EMAIL": "pomosht@example.com",
+        "STAGE": "staging", "CONTACT_EMAIL": "muslim.shop.stories@gmail.com",
         "TIKTOK_URL": "", "FACEBOOK_URL": "", "YOUTUBE_URL": "",
         "FIREBASE_PROJECT_ID": "istorii-proba", "FIREBASE_API_KEY": "AIzaSyDuc3w174jq5eWKdz4fCDE9Q-iUZ6AMxAU",
         "REGISTRATION_OPEN": "0"
@@ -63,7 +63,7 @@
         { "binding": "MEDIA", "bucket_name": "shop-media", "jurisdiction": "eu" }
       ],
       "vars": {
-        "STAGE": "production", "CONTACT_EMAIL": "",
+        "STAGE": "production", "CONTACT_EMAIL": "muslim.shop.stories@gmail.com",
         "TIKTOK_URL": "", "FACEBOOK_URL": "", "YOUTUBE_URL": "",
         "FIREBASE_PROJECT_ID": "", "FIREBASE_API_KEY": "",
         "REGISTRATION_OPEN": "0"

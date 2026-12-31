@@ -1,5 +1,6 @@
 import type { FC, PropsWithChildren } from 'hono/jsx';
 import type { Course } from '../db/courses';
+import { revolut } from '../domain/orders';
 import { price } from '../lib/text';
 import { Layout, type Site } from '../ui/layout';
 import { Icon, courseUrl } from '../ui/parts';
@@ -54,7 +55,7 @@ export const Help: FC<{ site: Site; course: Course | undefined }> = ({ site, cou
                 <div class="hot"><dt>Основание</dt><dd>482919<small>Само кодът, без други думи</small></dd></div>
               </dl>
             </div>
-            <A id="kak-se-plashta" q="Как се плаща?" words="плащане платя превод банка карта">Подавате заявка от {course ? <a class="lk" href={`${courseUrl(course)}#poruchka`}>страницата на курса</a> : 'страницата на курса'} и виждате код, сума, получател и IBAN. Въвеждате ги в банковото си приложение. В основанието пишете само кода. Данните стоят в „Профил“, ако ви потрябват пак.</A>
+            <A id="kak-se-plashta" q="Как се плаща?" words="плащане платя превод банка карта">Подавате заявка от {course ? <a class="lk" href={`${courseUrl(course)}#poruchka`}>страницата на курса</a> : 'страницата на курса'} и виждате код, сума, получател и IBAN. Въвеждате ги в банковото си приложение. В основанието пишете само кода. {revolut(site.env) && ' Можете да платите и през Revolut: в заявката има бутон, а кодът се пише в бележката.'} Данните стоят в „Профил“, ако ви потрябват пак.</A>
             {PAYMENT_ANSWERS.map((a) => <A id={a.id} q={a.q} words={a.words}>{a.text}</A>)}
           </section>
           <section id="vhod"><h2>Вход</h2>

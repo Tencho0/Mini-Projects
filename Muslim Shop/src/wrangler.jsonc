@@ -36,13 +36,13 @@
   "triggers": { "crons": ["0 2 * * *"] },
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
 
-  // Всичко по-горе е за компютъра на разработчика. Двете среди в облака още не са създадени: затова номерата са празни
+  // Всичко по-горе е за компютъра на разработчика. Пробната среда е създадена на 31.12.2026. Истинската още не е: номерът ѝ е празен
   // и npm run deploy отказва. PAYEE_NAME, IBAN, ADMIN_GOOGLE_ID и TEST_EMAILS са тайни и нарочно ги няма тук.
   "env": {
     "staging": {
       "name": "istorii-proba",
       "d1_databases": [
-        { "binding": "DB", "database_name": "shop-staging", "database_id": "", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "shop-staging", "database_id": "540d213c-4f68-4ee0-bebe-199e77807607", "migrations_dir": "migrations" }
       ],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "shop-media-staging", "jurisdiction": "eu" }

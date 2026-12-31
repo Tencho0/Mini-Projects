@@ -6,11 +6,12 @@
 |---|---|
 | [Начална](index.html), [Курс](kurs.html), [Урок](urok.html) | |
 | [За нас](za-nas.html) | Текстът е чернова за собственика |
-| [Помощ](pomosht.html) | Всеки отговор има своя връзка, например [забравен код](pomosht.html#zabraven-kod) |
+| [Помощ](pomosht.html) | Търсене в самата страница, без заявки към сървъра. Всеки отговор има своя връзка, например [забравен код](pomosht.html#zabraven-kod) |
 | [Вход](vhod.html) | [регистрация](vhod.html#registratsia), [провери пощата](vhod.html#pismo), [потвърден имейл](vhod.html#potvarden), [забравена парола](vhod.html#parola), [изпратен линк](vhod.html#link), [нова парола](vhod.html#nova-parola) |
 | [Заявка](zayavka.html) | Отметките са чернова за юриста |
 | [Моята заявка](moyata-zayavka.html) | чака плащане, [готов достъп](moyata-zayavka.html#gotovo), [отменена](moyata-zayavka.html#otmenena), [върната сума](moyata-zayavka.html#varnata) |
-| [Моите курсове](moite-kursove.html), [Профил](profil.html) | |
+| [Моите курсове](moite-kursove.html) | |
+| [Профил](profil.html) | с курс, [чака плащане](profil.html#chaka), [без заявки](profil.html#prazen) |
 
 Формите са само за показване: нищо не се изпраща и не се записва. Програмата, датите, източниците, имейлите, получателят и IBAN са примерни.
 

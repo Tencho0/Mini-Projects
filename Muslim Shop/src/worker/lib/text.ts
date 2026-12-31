@@ -23,8 +23,8 @@ export const minutes = (seconds: number) => {
 export const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** „Адем (мир на него)“ → име и почит, която се показва по-дребно. */
+/** „Ибрахим (мир на него): огънят“ → име „Ибрахим: огънят“ и почит, която се показва по-дребно на мястото си. */
 export function splitName(title: string): { name: string; honour: string } {
-  const m = /^(.+?) (\([^()]+\))$/.exec(title);
-  return m ? { name: m[1]!, honour: m[2]! } : { name: title, honour: '' };
+  const m = /^(.+?) (\(мир на [^()]+\))(.*)$/.exec(title);
+  return m ? { name: m[1]! + m[3]!, honour: m[2]! } : { name: title, honour: '' };
 }

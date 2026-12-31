@@ -8,10 +8,12 @@ export const Icon: FC<{ name: keyof typeof paths }> = ({ name }) => (
   <svg class="i" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d={paths[name]} /></svg>
 );
 
-/** „Адем (мир на него)“: почитта е по-дребна и не се пренася. */
+/** „Адем (мир на него)“: почитта е по-дребна и не се пренася, и когато е в средата. */
 export const Name: FC<{ title: string }> = ({ title }) => {
-  const { name, honour } = splitName(title);
-  return <>{name}{honour && <> <i class="hon">{honour}</i></>}</>;
+  const { honour } = splitName(title);
+  if (!honour) return <>{title}</>;
+  const [before, after] = title.split(honour);
+  return <>{before}<i class="hon">{honour}</i>{after}</>;
 };
 
 export const courseUrl = (c: { slug: string }) => `/kursove/${c.slug}`;

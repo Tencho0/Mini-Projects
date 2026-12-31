@@ -16,21 +16,25 @@ it('истинският файл се зарежда и страниците с
   expect(home!.html).toContain('Един път, десет урока');
   expect(home!.html).toContain('Още четири урока');
   expect(course!.html).toContain('Десет урока от Адем до Юсуф');
+  expect(course!.html).toContain('Ибрахим <i class="hon">(мир на него)</i>: огънят');
+  expect(course!.html).not.toContain('Идрис');
+  const due = (await lessons()).slice(1).map((l) => new Date(Number(l.due_at) * 1000).toISOString().slice(5, 10));
+  expect(due).toEqual(['01-06', '01-11', '01-16', '01-21', '01-26', '01-31', '02-05', '02-10', '02-15']);
 });
 
 it('второ пускане не дублира и не връща дати и състояния, сменени от екрана', async () => {
   await load(data);
-  await env.DB.prepare("UPDATE lessons SET due_at = 1, status = 'upcoming' WHERE slug IN ('hud', 'nuh')").run();
+  await env.DB.prepare("UPDATE lessons SET due_at = 1, status = 'upcoming' WHERE slug IN ('hud', 'adem')").run();
   await env.DB.prepare('UPDATE courses SET sales_open = 1').run();
   const swapped = structuredClone(data);
   [swapped.lessons[8], swapped.lessons[9]] = [swapped.lessons[9]!, swapped.lessons[8]!];
-  swapped.lessons[3]!.title = "Худ, д'Артанян"; // апострофът не чупи SQL
+  swapped.lessons[2]!.title = "Худ, д'Артанян"; // апострофът не чупи SQL
   await load(swapped);
   const now = await lessons();
   expect(now.map((l) => l.position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-  expect(now[8]).toMatchObject({ slug: 'yusuf' });
-  expect(now[3]).toEqual({ slug: 'hud', title: "Худ, д'Артанян", position: 4, status: 'upcoming', due_at: 1 });
-  expect(now[2]).toMatchObject({ slug: 'nuh', status: 'upcoming' });
+  expect(now[8]).toMatchObject({ slug: 'yusuf-v-egipet' });
+  expect(now[2]).toEqual({ slug: 'hud', title: "Худ, д'Артанян", position: 3, status: 'upcoming', due_at: 1 });
+  expect(now[0]).toMatchObject({ slug: 'adem', status: 'upcoming' });
   expect(await env.DB.prepare('SELECT sales_open FROM courses').first('sales_open')).toBe(1);
 });
 
@@ -61,4 +65,5 @@ it('дати, цени и думи', () => {
   expect([lessonsText(1), lessonsText(4), lessonsText(12)]).toEqual(['един урок', 'четири урока', '12 урока']);
   expect(minutes(600)).toBe('около 10 минути');
   expect(splitName('Адем (мир на него)')).toEqual({ name: 'Адем', honour: '(мир на него)' });
+  expect(splitName('Ибрахим (мир на него): огънят')).toEqual({ name: 'Ибрахим: огънят', honour: '(мир на него)' });
 });

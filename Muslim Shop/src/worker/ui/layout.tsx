@@ -100,7 +100,7 @@ export const Layout: FC<PropsWithChildren<Props>> = ({ site, title, description,
               <div><h2>Помощ</h2><a href="/pomosht#kak-se-plashta">Как се плаща</a><a href="/pomosht#ne-tragva">Проблем с видеото</a><a href="/pomosht#pishete-ni">Пишете ни</a></div>
               <div><h2>Правна информация</h2><a href="/usloviya">Условия</a><a href="/poveritelnost">Поверителност</a><a href="/otkaz">Откажете се от договора тук</a></div>
             </div>
-            <small>{!isPublic(env) && 'Пробна версия. Програмата, датите и източниците са примерни. '}Снимки: Unsplash.</small>
+            <small>{!isPublic(env) && 'Пробна версия. Видеото, преразказът и източниците са примерни. '}Снимки: Unsplash.</small>
           </div>
         </footer>
       </body>

@@ -15,6 +15,4 @@ if (!existsSync(VIDEO)) {
 const run = (args) => { if (wrangler(args).status !== 0) stop(args.slice(0, 3).join(' ')); };
 run(['d1', 'migrations', 'apply', 'DB', '--local']);
 if (spawnSync(process.execPath, ['scripts/seed.mjs', '--local'], { stdio: 'inherit' }).status !== 0) stop('seed');
-for (const n of ['01', '02', '03']) {
-  run(['r2', 'object', 'put', `${target('--local').bucket}/ot-adem-do-yusuf/${n}/v1.mp4`, '--file', VIDEO, '--content-type', 'video/mp4', '--jurisdiction', 'eu', '--local']);
-}
+run(['r2', 'object', 'put', `${target('--local').bucket}/ot-adem-do-yusuf/01/v1.mp4`, '--file', VIDEO, '--content-type', 'video/mp4', '--jurisdiction', 'eu', '--local']);

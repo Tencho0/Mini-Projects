@@ -5,7 +5,8 @@ const SINGLE_RANGE = /^bytes=(\d+-\d*|-\d+)$/;
  * Най-много 2 операции към R2 на заявка: на това стъпва сметката „0 €“ (test/cost.test.ts).
  */
 export async function videoResponse(req: Request, bucket: R2Bucket, key: string, cacheControl: string): Promise<Response> {
-  const headers = new Headers({ 'Accept-Ranges': 'bytes', 'Cache-Control': cacheControl, 'Content-Type': 'video/mp4' });
+  const headers = new Headers({ 'Accept-Ranges': 'bytes', 'Cache-Control': cacheControl, 'Content-Type': 'video/mp4',
+    Vary: 'Sec-Fetch-Dest' }); // запазеното от плейъра да не се покаже в отделен раздел
 
   const range = req.headers.get('Range');
   const wantsRange = req.method === 'GET' && range !== null && SINGLE_RANGE.test(range);

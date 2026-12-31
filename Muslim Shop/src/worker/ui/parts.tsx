@@ -68,7 +68,7 @@ export const CountNote: FC = () => (
 export const Player: FC<{ course: Course; lesson: Lesson; label: string; note: string; resumeS?: number }> = ({ course, lesson, label, note, resumeS }) => (
   <div class="player live" id="player" data-lesson={String(lesson.id)} data-free={lesson.isFree ? '1' : undefined}
     data-save={resumeS === undefined ? undefined : `/api/progress/${course.slug}/${lesson.slug}`} data-start={resumeS ? String(resumeS) : undefined}>
-    <video controls playsinline preload="none" poster={image(course, lesson.slug)} src={`/video/${course.slug}/${lesson.slug}`}
+    <video controls controlslist="nodownload" playsinline preload="none" poster={image(course, lesson.slug)} src={`/video/${course.slug}/${lesson.slug}`}
       aria-label={splitName(lesson.title).name}></video>
     <button class="c" type="button" id="play" hidden>
       <span class="p"><Icon name="play" /></span><span><b>{label}</b>{note}</span>

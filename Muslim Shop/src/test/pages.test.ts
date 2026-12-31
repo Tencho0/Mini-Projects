@@ -81,7 +81,7 @@ describe('курс и урок', () => {
     const [free, paid, soon, other, hidden, none] = await Promise.all(
       ['a/parvi', 'a/vtori', 'a/treti', 'b/vtori', 'c/taen', 'a/nyama'].map((p) => page(`/kursove/${p}`)));
     expect([free!.status, paid!.status, soon!.status, other!.status, hidden!.status, none!.status]).toEqual([200, 403, 200, 403, 404, 404]);
-    expect(free!.html).toContain('<video controls="" playsinline="" preload="none"');
+    expect(free!.html).toContain('<video controls="" controlslist="nodownload" playsinline="" preload="none"');
     for (const p of [paid, soon, other]) {
       expect(p!.html).not.toContain('<video');
       expect(p!.html).not.toContain('/video/');

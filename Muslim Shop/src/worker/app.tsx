@@ -125,6 +125,8 @@ export function createApp({ keys, lookup, unlink, now = () => Math.floor(Date.no
     const v = await findVideo(c.env.DB, kurs, urok, viewer);
     if (!v?.videoKey || !v.coursePublished) return c.text('Not found', 404);
     if (!canWatch(viewer, v)) return c.text('Forbidden', viewer ? 403 : 401);
+    // Отворен направо в раздел, файлът се показва с бутон за сваляне. Затова човекът отива при урока.
+    if (c.req.header('Sec-Fetch-Dest') === 'document') return c.redirect(`/kursove/${kurs}/${urok}`);
     return videoResponse(c.req.raw, c.env.MEDIA, v.videoKey, v.isFree ? 'private, max-age=3600' : 'private, no-store');
   });
 

@@ -101,6 +101,21 @@ const tests = {
     await page.click('#cnt button');
     await page.waitForFunction(() => document.querySelector('#cnt').textContent.includes('Няма да броим'));
   },
+  async 'видеото няма опция за сваляне, а адресът му води при урока'() {
+    // Без прихващане: и кешът на браузъра не бива да покаже файла.
+    const page = await (await browser.newContext()).newPage();
+    page.setDefaultTimeout(12_000);
+    await page.goto(`${BASE}${COURSE}?s=test`);
+    await page.click('#play');
+    await page.waitForFunction(() => document.querySelector('video').currentTime > 0.3);
+    const [src, list, menu] = await page.evaluate(() => {
+      const v = document.querySelector('video');
+      return [v.src, v.controlsList.value, v.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))];
+    });
+    assert.deepEqual([list, menu], ['nodownload', false]);
+    await page.goto(src);
+    assert.match(new URL(page.url()).pathname, /^\/kursove\/ot-adem-do-yusuf\/./);
+  },
   async 'източникът върви към следващата страница, пробните отваряния не пращат нищо'() {
     const a = await open('/?s=tt-bio');
     assert.equal(await a.page.getAttribute('.side .btn', 'href'), `${COURSE}?s=tt-bio`);

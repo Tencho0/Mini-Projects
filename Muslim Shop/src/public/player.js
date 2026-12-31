@@ -13,6 +13,7 @@ if (box) {
 
   v.controls = false;
   play.hidden = false;
+  v.addEventListener('contextmenu', (e) => e.preventDefault()); // без „Запазване на видеото“
 
   const start = () => v.play().catch((e) => {
     // AbortError е от нашето load(). NotAllowedError: браузърът иска натискане, тогава стигат неговите бутони.

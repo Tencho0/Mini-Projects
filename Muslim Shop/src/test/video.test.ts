@@ -39,6 +39,13 @@ it('без вход: само безплатният излязъл урок о�
   expect(await Promise.all(['/video/a/parvi', '/video/a/vtori', '/video/a/treti', '/video/b/vtori', '/video/c/taen', '/video/a/nyama', '/video/nyama/parvi'].map(status)))
     .toEqual([206, 401, 401, 401, 404, 404, 404]);
 });
+it('отворен направо в раздел, адресът води при урока, а плейърът получава видеото', async () => {
+  const tab = await req('/video/a/parvi', { headers: { 'Sec-Fetch-Dest': 'document' }, redirect: 'manual' });
+  const player = await get({ 'Sec-Fetch-Dest': 'video', Range: 'bytes=0-9' }); await player.arrayBuffer();
+  expect([tab.status, tab.headers.get('Location')]).toEqual([302, '/kursove/a/parvi']);
+  expect([player.status, player.headers.get('Vary')]).toEqual([206, 'Sec-Fetch-Dest']);
+  expect((await req('/video/a/vtori', { headers: { 'Sec-Fetch-Dest': 'document' }, redirect: 'manual' })).status).toBe(401);
+});
 it('„безплатен“ се мести от урок на урок (FR-02)', async () => {
   await env.DB.batch([env.DB.prepare('UPDATE lessons SET is_free = (id = 12) WHERE course_id = 1')]);
   const [one, two] = await Promise.all([req('/video/a/parvi'), req('/video/a/vtori')]);

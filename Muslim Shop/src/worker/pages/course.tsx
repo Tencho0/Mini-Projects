@@ -2,6 +2,7 @@ import type { FC } from 'hono/jsx';
 import type { Course, Lesson } from '../db/courses';
 import { freeLesson } from '../db/courses';
 import type { MyCourse } from '../domain/library';
+import { QUESTIONS } from '../domain/events';
 import { revolut } from '../domain/orders';
 import type { Env } from '../env';
 import { lessonsText, price, splitName, upperFirst } from '../lib/text';
@@ -26,8 +27,8 @@ const Item: FC<{ course: Course; l: Lesson; now: number; owned: boolean }> = ({ 
   return <li class={l.published ? 'out' : ''}>{watch ? <a class="pic" href={lessonUrl(course, l)}>{body}</a> : <div class="pic r">{body}</div>}</li>;
 };
 
-const Q: FC<{ q: string; open?: boolean; children?: unknown }> = ({ q, open, children }) => (
-  <details open={open}><summary>{q}<Icon name="caret-right" /></summary><p class="muted">{children}</p></details>
+const Q: FC<{ q: keyof typeof QUESTIONS; open?: boolean; children?: unknown }> = ({ q, open, children }) => (
+  <details open={open} data-q={q}><summary>{QUESTIONS[q]}<Icon name="caret-right" /></summary><p class="muted">{children}</p></details>
 );
 
 export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: string; source: string | null; /** Само при право върху курса. */ mine?: MyCourse }> = ({ site, course: c, now, viewId, source, mine }) => {
@@ -51,7 +52,7 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
             : <div class="player shut"><img src={image(c, 'cover')} alt="" /><div class="c"><b>Първият епизод излиза скоро</b></div></div>}
         </div>
       </section>
-      <section>
+      <section data-sec="uroci">
         <div class="wrap plan">
           <div class="stick">
             <h2>Един път, {lessonsText(total)}</h2>
@@ -64,7 +65,7 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
         </div>
       </section>
       {free && (
-        <section class="sky">
+        <section class="sky" data-sec="iztochnici">
           <div class="wrap two">
             <img src="/img/quran-stand.webp" alt="Отворен Коран на дървена поставка" loading="lazy" width="1100" height="678" />
             <div><h2>Можете да проверите всичко сами</h2>
@@ -74,14 +75,14 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
           </div>
         </section>
       )}
-      <section>
+      <section data-sec="deca">
         <div class="wrap two">
           <div><h2>За вас и за децата ви</h2>
             <p class="muted">Всеки урок е около 8 минути и може да се гледа заедно. {c.bookletReady ? 'Книжката за принтиране помага да си поговорите после.' : 'Подготвяме и книжка за принтиране, за да си поговорите после.'}</p></div>
           <img src="/img/family.webp" alt="Баща и дъщеря четат заедно" loading="lazy" width="1100" height="767" />
         </div>
       </section>
-      <section class="sky" id="poruchka">
+      <section class="sky" id="poruchka" data-sec="cena">
         <div class="wrap offer">
           <div class="book"><Cover course={c} /></div>
           <div class="buy">
@@ -100,15 +101,15 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
           </div>
         </div>
       </section>
-      <section>
+      <section data-sec="vaprosi">
         <div class="wrap faq">
           <h2>Въпроси</h2>
           <div>
-            <Q q="Откъде са източниците?" open>Под всеки урок пише откъде идва разказът, за да можете да проверите сами.</Q>
-            <Q q="Подходящо ли е за деца?">Пуснете безплатния урок и преценете. С по-малки деца е най-добре да гледате заедно.</Q>
-            <Q q="Какво става, ако урок закъснее?">Пишем на всички купили причината и новия срок.</Q>
-            <Q q="Мога ли да гледам от друг телефон?">{c.salesOpen ? 'Да. Влизате със своя имейл и продължавате оттам, докъдето сте стигнали.' : 'Безплатният урок се гледа от всяко устройство. Когато отворим поръчките, в курса ще влизате със своя имейл от телефон, таблет или компютър.'}</Q>
-            <Q q="Как се плаща и кога получавам достъп?">{c.salesOpen ? `${upperFirst(how)}. Отваряме курса, щом потвърдим плащането.` : `Поръчките още не са отворени. Ще се плаща ${how}, а курсът ще се отваря, щом потвърдим плащането.`}</Q>
+            <Q q="iztochnici" open>Под всеки урок пише откъде идва разказът, за да можете да проверите сами.</Q>
+            <Q q="deca">Пуснете безплатния урок и преценете. С по-малки деца е най-добре да гледате заедно.</Q>
+            <Q q="zakasnenie">Пишем на всички купили причината и новия срок.</Q>
+            <Q q="telefon">{c.salesOpen ? 'Да. Влизате със своя имейл и продължавате оттам, докъдето сте стигнали.' : 'Безплатният урок се гледа от всяко устройство. Когато отворим поръчките, в курса ще влизате със своя имейл от телефон, таблет или компютър.'}</Q>
+            <Q q="plashtane">{c.salesOpen ? `${upperFirst(how)}. Отваряме курса, щом потвърдим плащането.` : `Поръчките още не са отворени. Ще се плаща ${how}, а курсът ще се отваря, щом потвърдим плащането.`}</Q>
             <Share id="adr" />
           </div>
         </div>

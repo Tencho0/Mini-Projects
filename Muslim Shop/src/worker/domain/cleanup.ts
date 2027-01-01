@@ -1,5 +1,5 @@
 import { isoDay } from './lessons';
-import { BY_SOURCE, COUNTED, addDays, countedUntil, dayStart, eventsKeptFrom, nextDayStart } from './stats';
+import { BY_SOURCE, COUNTED, KEY, addDays, countedUntil, dayStart, eventsKeptFrom, nextDayStart } from './stats';
 
 const DAY_S = 86400;
 /** Едно изтрито събитие може да е до три записани реда, а D1 дава 100 000 на ден и за заявките. Останалото чака следващата нощ. */
@@ -46,7 +46,7 @@ async function countDays(db: D1Database, now: number, keep: number): Promise<num
   // CROSS JOIN: първо дните, после събитията през индекса по време.
   const r = await db.prepare(
     `INSERT INTO event_counts (day, name, course_id, source, n)
-     SELECT d.value ->> 0, e.name, COALESCE(e.course_id, 0), CASE WHEN e.name IN (${BY_SOURCE}) THEN COALESCE(e.source, '') ELSE '' END, COUNT(*)
+     SELECT d.value ->> 0, ${KEY}, COALESCE(e.course_id, 0), CASE WHEN e.name IN (${BY_SOURCE}) THEN COALESCE(e.source, '') ELSE '' END, COUNT(*)
        FROM json_each(?1) d CROSS JOIN events e
       WHERE e.created_at >= d.value ->> 0 AND e.created_at < d.value ->> 1 AND e.name IN (${COUNTED})
       GROUP BY 1, 2, 3, 4

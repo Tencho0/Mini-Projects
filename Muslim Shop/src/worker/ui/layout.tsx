@@ -20,7 +20,7 @@ interface Props {
   /** Страници, които никога не бива да са в Google. */
   noindex?: boolean;
   /** Данни за броенето: само на страниците, които се броят. */
-  count?: { viewId: string; courseId: number | null; source: string | null };
+  count?: { viewId: string; courseId: number | null; source: string | null; /** Вместо „посещение“: входът и формата за поръчка. */ event?: 'login_seen' | 'order_form_seen' };
   jsonLd?: object[];
 }
 
@@ -88,7 +88,7 @@ export const Layout: FC<PropsWithChildren<Props>> = ({ site, title, description,
             </nav>
           </div>
         </header>
-        <main id="main" data-view={count?.viewId} data-course={count?.courseId ? String(count.courseId) : undefined} data-source={count?.source ?? undefined}>
+        <main id="main" data-view={count?.viewId} data-course={count?.courseId ? String(count.courseId) : undefined} data-source={count?.source ?? undefined} data-event={count?.event}>
           {children}
         </main>
         <footer>

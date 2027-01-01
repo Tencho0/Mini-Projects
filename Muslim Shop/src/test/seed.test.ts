@@ -24,6 +24,9 @@ it('истинският файл се зарежда и страниците с
   expect(free!.html).toContain('Гласът е синтетичен.');
   const nuh = await page('/kursove/ot-adem-do-yusuf/nuh');
   expect(nuh.html).toContain('За родители: в урока загива синът на Нух.');
+  expect((await page('/kursove/ot-adem-do-yusuf/nuh', { STAGE: 'production' })).html).not.toContain('content="noindex"'); // има свой текст
+  expect((await page('/kursove/ot-adem-do-yusuf/hud', { STAGE: 'production' })).html).toContain('content="noindex"');
+  expect((await page('/sitemap.xml', { STAGE: 'production' })).html).toMatch(/adem<\/loc>.*nuh<\/loc>/);
   expect(nuh.html).not.toContain('Преразказ'); // само за гледащите
   const due = (await lessons()).slice(1).map((l) => new Date(Number(l.due_at) * 1000).toISOString().slice(5, 10));
   expect(due).toEqual(['01-06', '01-11', '01-16', '01-21', '01-26', '01-31', '02-05', '02-10', '02-15']);

@@ -5,8 +5,19 @@ import type { App } from '../lib/embedded';
  * а „Не ме брой“ може да ги изтрие с още толкова. Така събитията не изчерпват 100 000 реда на ден и остава за вход и заявки.
  */
 export const DAILY_CAP = 10_000;
+/** Подробностите спират на половината таван, за да не изместят посещенията, поръчките и грешките. */
+export const DETAIL_CAP = DAILY_CAP / 2;
 
-const NAMES = ['page_viewed', 'free_started', 'free_progress', 'free_completed', 'price_seen', 'order_clicked', 'video_error'];
+/** Разделите на страницата на курса, подредени отгоре надолу, и въпросите в нея. */
+export const SECTIONS = { uroci: 'Списъкът с уроци', iztochnici: 'Източниците', deca: 'За вас и за децата', cena: 'Курсът и цената', vaprosi: 'Въпросите' } as const;
+export const QUESTIONS = {
+  iztochnici: 'Откъде са източниците?', deca: 'Подходящо ли е за деца?', zakasnenie: 'Какво става, ако урок закъснее?',
+  telefon: 'Мога ли да гледам от друг телефон?', plashtane: 'Как се плаща и кога получавам достъп?',
+} as const;
+const CODES: Record<string, object> = { section_seen: SECTIONS, faq_opened: QUESTIONS };
+
+const NAMES = ['page_viewed', 'free_started', 'free_progress', 'free_completed', 'price_seen', 'order_clicked', 'video_error', 'login_seen', 'order_form_seen', ...Object.keys(CODES)];
+const NO_COURSE = ['page_viewed', 'login_seen'];
 const LESSON_NAMES = ['free_started', 'free_progress', 'free_completed', 'video_error'];
 const FIELDS = ['name', 'view_id', 'course_id', 'source', 'lesson_id', 'pct', 'code'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -30,10 +41,12 @@ export function parseEvent(body: unknown): Event | null {
   if (Object.keys(b).some((k) => !FIELDS.includes(k))) return null;
   const { name, view_id, course_id = null, lesson_id = null, pct = 0, code = null } = b;
   if (typeof name !== 'string' || !NAMES.includes(name) || !isViewId(view_id)) return null;
-  if (course_id === null ? name !== 'page_viewed' : !isId(course_id)) return null;
+  if (course_id === null ? !NO_COURSE.includes(name) : name === 'login_seen' || !isId(course_id)) return null;
   if (LESSON_NAMES.includes(name) ? !isId(lesson_id) : lesson_id !== null) return null;
   if (name === 'free_progress' ? ![25, 50, 75].includes(pct as number) : pct !== 0) return null;
-  if (code !== null && (name !== 'video_error' || typeof code !== 'string' || !/^[a-z0-9-]{1,20}$/.test(code))) return null;
+  const codes = CODES[name];
+  if (codes) { if (typeof code !== 'string' || !Object.hasOwn(codes, code)) return null; }
+  else if (code !== null && (name !== 'video_error' || typeof code !== 'string' || !/^[a-z0-9-]{1,20}$/.test(code))) return null;
   return {
     name, viewId: view_id, courseId: course_id as number | null, source: cleanSource(b.source),
     lessonId: lesson_id as number | null, pct: pct as number, code: code as string | null,
@@ -46,7 +59,7 @@ export async function recordEvent(db: D1Database, e: Event, app: App, now: numbe
   const slot = await db.prepare(
     `INSERT INTO event_days (day, attempts) VALUES (?1, 1)
      ON CONFLICT (day) DO UPDATE SET attempts = attempts + 1 WHERE attempts < ?2 RETURNING attempts`,
-  ).bind(Math.floor(now / 86400), DAILY_CAP).first();
+  ).bind(Math.floor(now / 86400), e.name in CODES ? DETAIL_CAP : DAILY_CAP).first();
   if (!slot) return false;
   await db.prepare(
     `INSERT OR IGNORE INTO events (name, view_id, course_id, source, app, lesson_id, pct, code, created_at)

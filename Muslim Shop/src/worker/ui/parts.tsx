@@ -61,7 +61,7 @@ export const Stuck: FC = () => (
 
 export const CountNote: FC = () => (
   <div class="wrap cnt" id="cnt" hidden>
-    <span role="status">Броим колко души гледат, без имена и без бисквитки.</span>{' '}
+    <span role="status">Броим отварянията и докъде стигате, без имена и без бисквитки.</span>{' '}
     <button class="lk" type="button">Не ме брой този път</button>
   </div>
 );

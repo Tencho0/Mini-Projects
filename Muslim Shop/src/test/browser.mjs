@@ -101,6 +101,19 @@ const tests = {
     await page.click('#cnt button');
     await page.waitForFunction(() => document.querySelector('#cnt').textContent.includes('Няма да броим'));
   },
+  async 'разделите се броят след секунда на екрана, бързото превъртане не, а въпросът само при отваряне'() {
+    const { page, log } = await open(COURSE);
+    const seen = (n) => log.filter((e) => e.name === n).map((e) => e.code);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); // минава през всичко наведнъж
+    await wait(1600);
+    assert.deepEqual(seen('section_seen'), ['vaprosi']);
+    await page.evaluate(() => document.querySelector('[data-sec=uroci]').scrollIntoView({ behavior: 'instant' }));
+    await wait(1600);
+    assert.deepEqual(seen('section_seen'), ['vaprosi', 'uroci']);
+    const q = page.locator('details[data-q=deca] summary');
+    await q.click(); await q.click(); await q.click();
+    assert.deepEqual(seen('faq_opened'), ['deca']);
+  },
   async 'видеото няма опция за сваляне, а адресът му води при урока'() {
     // Без прихващане: и кешът на браузъра не бива да покаже файла.
     const page = await (await browser.newContext()).newPage();

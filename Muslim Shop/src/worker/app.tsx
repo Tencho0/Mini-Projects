@@ -116,7 +116,7 @@ export function createApp({ keys, lookup, unlink, now = () => Math.floor(Date.no
     const watch = canWatch(viewer, access);
     const mine = viewer && access.hasActiveRight ? withProgress(course, await progressOf(c.env.DB, viewer.customerId), now()) : undefined;
     return render(c, <LessonPage site={site(c)} course={course} lesson={lesson} watch={watch} mine={mine} now={now()} {...visit(c)} />,
-      watch || !lesson.published ? 200 : 403);
+      watch || !lesson.published || lesson.about ? 200 : 403); // с описание страницата е за всички, само видеото не е
   });
 
   app.get('/video/:kurs/:urok', async (c) => { // Hono насочва и HEAD насам
@@ -178,7 +178,7 @@ export function createApp({ keys, lookup, unlink, now = () => Math.floor(Date.no
     if (!isPublic(c.env)) return c.notFound();
     const paths = ['/', '/za-nas', '/pomosht', '/usloviya', '/poveritelnost'];
     for (const course of await publishedCourses(c.env.DB)) {
-      paths.push(`/kursove/${course.slug}`, ...course.lessons.filter((l) => l.isFree && l.published).map((l) => `/kursove/${course.slug}/${l.slug}`));
+      paths.push(`/kursove/${course.slug}`, ...course.lessons.filter((l) => l.about || (l.isFree && l.published)).map((l) => `/kursove/${course.slug}/${l.slug}`));
     }
     const { origin } = new URL(c.req.url);
     return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${origin}${p}</loc></url>`).join('')}</urlset>`,

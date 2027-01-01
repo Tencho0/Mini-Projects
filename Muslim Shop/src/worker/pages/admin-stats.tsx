@@ -21,25 +21,50 @@ function steps(s: Stats, oneCourse: boolean): Step[] {
     { name: 'Изгледаха го докрай', n: s.completed, of: s.started },
     { name: 'Видяха цената', n: s.priceSeen }, // вижда се и без гледане, затова не е част от предишната стъпка
     { name: 'Натиснаха „Искам курса“', n: s.clicked, of: s.priceSeen },
-    oneCourse ? { name: 'Създадоха акаунт', n: s.registrations, note: 'общо' }
-      : { name: 'Създадоха акаунт', n: s.registrations, of: s.beyondEvents ? undefined : s.clicked },
-    { name: 'Подадоха заявка', n: s.orders, of: oneCourse ? undefined : s.registrations },
+    { name: 'Отвориха входа', n: s.loginSeen, note: oneCourse ? 'общо' : undefined }, // и който само влиза, затова не е част от предишната
+    { name: 'Създадоха акаунт', n: s.registrations, ...(oneCourse ? { note: 'общо' } : { of: s.beyondEvents ? undefined : s.loginSeen }) },
+    { name: 'Отвориха формата за поръчка', n: s.formSeen },
+    { name: 'Подадоха заявка', n: s.orders, of: s.beyondEvents ? undefined : s.formSeen },
     { name: 'Платиха', n: s.sales, of: s.orders },
   ];
 }
 
+/** Една и съща подредба за всички броения: име, лента, число и колко е от цялото. */
+const Bars: FC<{ list: Step[] }> = ({ list }) => {
+  const max = Math.max(1, ...list.map((x) => x.n));
+  return <ol class="fun" role="list">{list.map(({ name, n, of, note }) => (
+    <li><span>{name}</span>
+      <span class="b">{n > 0 && <svg aria-hidden="true" width={`${(100 * n / max).toFixed(2)}%`} height="20" />}<span>{num(n)}</span></span>
+      <span class="o">{note ?? (of && n <= of ? `${num(n)} от ${num(of)}` : '')}</span></li>
+  ))}</ol>;
+};
+
+const Lesson: FC<{ s: Stats }> = ({ s }) => (
+  <div class="pan gap"><h2>Докъде гледат безплатния урок</h2>
+    {s.started ? <><p class="muted">Вдясно е колко от пусналите урока са стигнали дотам. Най-големият спад показва къде спират.</p>
+      <Bars list={[{ name: 'Пуснаха го', n: s.started }, ...s.progress.map(({ pct, n }) => ({ name: `Изгледаха ${pct}%`, n, of: s.started })), { name: 'Изгледаха го докрай', n: s.completed, of: s.started }]} /></>
+      : <p class="muted gap">Никой не е пускал урока за този период.</p>}
+  </div>
+);
+
+const CourseParts: FC<{ s: Stats }> = ({ s }) => (
+  <div class="pan gap"><h2>Докъде стигат на страницата на курса</h2>
+    {s.courseVisits ? <><p class="muted">Подредени са както на страницата. Раздел се брои, ако е стоял на екрана поне секунда.</p>
+      <Bars list={[{ name: 'Отвориха страницата', n: s.courseVisits }, ...s.sections.map((x) => ({ ...x, of: s.courseVisits }))]} />
+      <h3 class="gap">Кои въпроси отварят</h3>
+      {s.questions.some((q) => q.n) ? <Bars list={s.questions} /> : <p class="muted">Още никой не е отварял въпрос.</p>}
+      <p class="muted">„Откъде са източниците?“ е отворен по начало, затова се брои само ако човек го затвори и отвори пак.</p></>
+      : <p class="muted gap">Никой не е отварял страницата за този период.</p>}
+  </div>
+);
+
 const Path: FC<{ s: Stats; course: CourseName | null }> = ({ s, course }) => {
-  const list = steps(s, course !== null), max = Math.max(1, ...list.map((x) => x.n));
   return (
     <div class="pan gap"><h2>Докъде стигат хората</h2>
       <p class="muted">Вдясно е колко остават от предишната стъпка.</p>
       {course && <p class="warnb gap">Избран е един курс. Отварянията на началната страница не влизат тук, защото тя е обща за всички курсове. Акаунтите също са общи: един акаунт важи за целия сайт.</p>}
-      {s.beyondEvents && <p class="warnb gap">Посещенията и гледанията се пазят 13 месеца, а акаунтите и заявките остават. Затова за този период първите пет числа обхващат по-малко време от останалите.</p>}
-      <ol class="fun" role="list">{list.map(({ name, n, of, note }) => (
-        <li><span>{name}</span>
-          <span class="b">{n > 0 && <svg aria-hidden="true" width={`${(100 * n / max).toFixed(2)}%`} height="20" />}<span>{num(n)}</span></span>
-          <span class="o">{note ?? (of && n <= of ? `${num(n)} от ${num(of)}` : '')}</span></li>
-      ))}</ol>
+      {s.beyondEvents && <p class="warnb gap">Посещенията и гледанията се пазят 13 месеца, а акаунтите и заявките остават. Затова за този период акаунтите, заявките и плащанията обхващат повече време от другите числа.</p>}
+      <Bars list={steps(s, course !== null)} />
     </div>
   );
 };
@@ -74,7 +99,7 @@ export const StatsPage: FC<Props> = ({ now, choice, courses, course, problem, st
   // „Две дати“ започва от дните, които вече се виждат.
   const href = (p: PeriodName) => `/admin/statistika?period=${p}${p === 'dati' ? `&ot=${first}&do=${last}` : ''}${kurs}`;
   const day = (d: string) => date(dayStart(d), now);
-  const empty = s && [s.visits, s.started, s.completed, s.priceSeen, s.clicked, s.registrations, s.orders, s.sales, s.refunds].every((n) => n === 0);
+  const empty = s && [s.visits, s.started, s.completed, s.priceSeen, s.clicked, s.loginSeen, s.formSeen, s.registrations, s.orders, s.sales, s.refunds].every((n) => n === 0);
   const bad = custom && choice.problem ? { 'aria-invalid': 'true' as const, 'aria-describedby': 'problem' } : {};
   return (
     <Shell title="Числа" here="statistika">
@@ -106,13 +131,13 @@ export const StatsPage: FC<Props> = ({ now, choice, courses, course, problem, st
           <div class="pan"><span class="muted">Върнати суми</span><strong>{money(s.refundedCents)}</strong><span class="muted">{count(s.refunds, 'връщане', 'връщания')}</span></div>
           <div class="pan"><span class="muted">Остава</span><strong>{money(s.revenueCents - s.refundedCents)}</strong><span class="muted">Оборот без върнатото</span></div>
         </div>
-        {empty ? <p class="pan gap">Още няма данни за този период.</p> : <Path s={s} course={course} />}
+        {empty ? <p class="pan gap">Още няма данни за този период.</p> : <><Path s={s} course={course} /><Lesson s={s} /><CourseParts s={s} /></>}
         {!empty && <Sources s={s} />}
         {(!empty || s.errors.length > 0) && <Errors s={s} />}
         <div class="pan"><h2>Как да ги четете</h2><div class="read">
           <p>Посещенията са отваряния, а не отделни хора. Гледането е анонимно, затова не се вижда дали точно този зрител е купил. При малки числа един-двама души променят много, затова не бързайте с изводите.</p>
           <p>Продажбата се брои в деня на плащането и остава там, дори сумата после да е върната. Връщането се брои в своя ден. Тестовите заявки не влизат, а изтритите акаунти вече не се броят.</p>
-          <p>Посещенията и гледанията се пазят 13 месеца.</p>
+          <p>Посещенията и гледанията се пазят 13 месеца. При много голям брой отваряния на ден разделите и въпросите спират да се броят първи.</p>
         </div></div>
       </>}
     </Shell>

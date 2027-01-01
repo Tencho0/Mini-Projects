@@ -1,6 +1,7 @@
 import type { FC, PropsWithChildren } from 'hono/jsx';
 import { EMAIL_ERROR, Field, MIN_PASSWORD, NoScript, PASSWORD_ERROR, PASSWORD_HINT, Submit } from '../ui/form';
 import { Layout, type Site } from '../ui/layout';
+import { CountNote } from '../ui/parts';
 
 export type Start = 'vhod' | 'registratsia' | 'parola' | 'potvardi' | 'nova-parola' | 'nevaliden';
 export type LinkKind = 'verifyEmail' | 'verifyAndChangeEmail' | 'recoverEmail' | 'resetPassword';
@@ -13,7 +14,9 @@ const CONFIRM: Record<Exclude<LinkKind, 'resetPassword'>, { title: string; text:
 
 export const LoginPage: FC<{
   site: Site; start: Start; link: LinkKind | null; next: string; embedded: boolean; open: boolean;
-}> = ({ site, start, link, next, embedded, open }) => {
+  /** Само за обикновеното отваряне на входа: линковете от писмата и сменената парола не се броят. */
+  visit?: { viewId: string; source: string | null };
+}> = ({ site, start, link, next, embedded, open, visit }) => {
   const S: FC<PropsWithChildren<{ id: string; title: string }>> = ({ id, title, children }) => (
     <section data-s={id} hidden={id !== start}><h1 tabindex={-1}>{title}</h1>{children}</section>
   );
@@ -25,7 +28,8 @@ export const LoginPage: FC<{
   const toOrder = /^\/kursove\/[^/]+\/zayavka$/.test(new URL(next).pathname);
   const confirm = CONFIRM[link && link !== 'resetPassword' ? link : 'verifyEmail'];
   return (
-    <Layout site={site} title="Вход" here="vhod" noindex scripts={['/auth/login.js']}>
+    <Layout site={site} title="Вход" here="vhod" noindex scripts={visit ? ['/auth/login.js', '/count.js'] : ['/auth/login.js']}
+      count={visit && { ...visit, courseId: null, event: 'login_seen' }}>
       <div class="wrap auth">
         <div class="box" id="login" data-project={site.env.FIREBASE_PROJECT_ID} data-key={site.env.FIREBASE_API_KEY} data-next={next} data-start={start} data-link={link ?? undefined}>
           <NoScript />
@@ -105,6 +109,7 @@ export const LoginPage: FC<{
         </div>
         <img src="/img/mosque-light.webp" alt="Слънчева светлина през цветните прозорци на джамия" width="900" height="1350" loading="lazy" />
       </div>
+      {visit && <CountNote />}
     </Layout>
   );
 };

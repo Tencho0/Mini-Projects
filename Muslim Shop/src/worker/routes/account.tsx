@@ -4,6 +4,7 @@ import type { App, Ctx, Tools } from '../app';
 import { publishedCourses } from '../db/courses';
 import { activeRights, progressOf } from '../db/library';
 import { myOrders } from '../db/orders';
+import { cleanSource } from '../domain/events';
 import { EmailConflict, resolveCustomer } from '../domain/customers';
 import { myCourses } from '../domain/library';
 import { detectApp } from '../lib/embedded';
@@ -18,14 +19,16 @@ const LOGIN_MAX_AGE_S = 300;
 const LINKS: readonly LinkKind[] = ['verifyEmail', 'verifyAndChangeEmail', 'recoverEmail', 'resetPassword'];
 
 export function accountRoutes(app: App, { render, site, now, readJson, withFree }: Tools, { keys, lookup, unlink }: { keys: JWTVerifyGetKey; lookup: AccountLookup; unlink: UnlinkGoogle }) {
-  const login = (c: Ctx, start: Start, link: LinkKind | null, next: string) => render(c,
-    <LoginPage site={site(c)} start={start} link={link} next={next} embedded={detectApp(c.req.header('User-Agent')) !== 'other'} open={c.env.REGISTRATION_OPEN === '1'} />);
+  const login = (c: Ctx, start: Start, link: LinkKind | null, next: string, visit?: { viewId: string; source: string | null }) => render(c,
+    <LoginPage site={site(c)} start={start} link={link} next={next} visit={visit} embedded={detectApp(c.req.header('User-Agent')) !== 'other'} open={c.env.REGISTRATION_OPEN === '1'} />);
 
   app.get('/vhod', (c) => {
     const next = safeNext(c.req.query('next'), new URL(c.req.url).origin);
     const mode = c.req.query('rezhim');
     if (c.get('session') && !mode) return c.redirect(next, 303);
-    return login(c, mode === 'registratsia' || mode === 'parola' ? mode : 'vhod', null, next);
+    if (mode === 'parola' || c.get('session')) return login(c, mode === 'registratsia' ? mode : 'parola', null, next);
+    const source = cleanSource(c.req.query('s')) ?? cleanSource(new URL(next).searchParams.get('s')); // от курса източникът идва в „next“
+    return login(c, mode === 'registratsia' ? mode : 'vhod', null, next, { viewId: crypto.randomUUID(), source });
   });
 
   // Линковете от писмата на Firebase.

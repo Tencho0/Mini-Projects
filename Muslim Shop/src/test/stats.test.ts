@@ -9,9 +9,9 @@ const GOOGLE = { uid: 'uid-admin', email: 'admin@example.com', provider: 'google
 beforeEach(async () => { await db.prepare('DELETE FROM event_counts').run(); await seed(); });
 
 let n = 0;
-const ev = (name: string, t: number, o: { course?: number | null; source?: string; app?: string; lesson?: number; pct?: number } = {}) => db.prepare(
-  'INSERT INTO events (name, view_id, course_id, source, app, lesson_id, pct, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-).bind(name, `v${++n}`, o.course === undefined ? 1 : o.course, o.source ?? null, o.app ?? 'other', o.lesson ?? null, o.pct ?? 0, t);
+const ev = (name: string, t: number, o: { course?: number | null; source?: string; app?: string; lesson?: number; pct?: number; code?: string } = {}) => db.prepare(
+  'INSERT INTO events (name, view_id, course_id, source, app, lesson_id, pct, code, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+).bind(name, `v${++n}`, o.course === undefined ? 1 : o.course, o.source ?? null, o.app ?? 'other', o.lesson ?? null, o.pct ?? 0, o.code ?? null, t);
 const person = (t: number) => db.prepare('INSERT INTO customers (email, created_at) VALUES (?, ?)').bind(`p${++n}@example.com`, t);
 const order = (o: { course?: number; created: number; paid?: number; cents?: number; refunded?: number; back?: number; test?: boolean }) => db.prepare(
   `INSERT INTO orders (code, course_id, amount_cents, status, terms_version, consents_json, paid_cents, paid_at, refunded_cents, refunded_at, refunded_by, is_test, created_at, expires_at)
@@ -58,6 +58,10 @@ const control = () => db.batch([
   ev('order_clicked', at('2027-03-10T10:07:00Z')), ev('order_clicked', at('2027-03-10T10:07:00Z'), { course: 2 }),
   ev('video_error', at('2027-03-12T10:00:00Z'), { lesson: 11, app: 'tiktok' }), ev('video_error', at('2027-03-13T10:00:00Z'), { lesson: 11, app: 'tiktok' }),
   ev('video_error', at('2027-03-13T10:00:00Z'), { lesson: 11, app: 'facebook' }), ev('video_error', MAR_LAST + 1, { lesson: 11, app: 'facebook' }),
+  ev('login_seen', MAR_FIRST, { course: null }), ev('login_seen', at('2027-03-10T10:08:00Z'), { course: null, source: 'tt-bio' }), ev('login_seen', MAR_LAST, { course: null }), ev('login_seen', MAR_LAST + 1, { course: null }),
+  ev('order_form_seen', at('2027-03-10T10:09:00Z')), ev('order_form_seen', at('2027-03-10T10:09:00Z'), { course: 2 }),
+  ev('section_seen', MAR_FIRST, { code: 'uroci' }), ev('section_seen', MAR_LAST, { code: 'uroci' }), ev('section_seen', at('2027-03-10T10:05:30Z'), { code: 'cena' }),
+  ev('faq_opened', at('2027-03-10T10:05:40Z'), { code: 'deca' }), ev('faq_opened', at('2027-03-11T10:05:40Z'), { course: 2, code: 'deca' }),
   person(MAR_FIRST - 1), person(MAR_FIRST), person(MAR_LAST), person(MAR_LAST + 1),
   order({ created: MAR_FIRST, paid: MAR_LAST }),                                                            // А: 19,90 в последната секунда
   order({ created: MAR_FIRST - 1, paid: MAR_FIRST, cents: 1500, refunded: at('2027-04-02T10:00:00Z'), back: 1500 }), // А: заявка от февруари, продажба в март, връщане през април
@@ -72,6 +76,9 @@ const MARCH = {
   sales: 3, revenueCents: 1990 + 1500 + 2500, refunds: 1, refundedCents: 1990, beyondEvents: false,
   sources: [{ source: '', visits: 2, started: 1 }, { source: 'tt-bio', visits: 2, started: 1 }, { source: 'fb-adem', visits: 2, started: 0 }],
   errors: [{ app: 'tiktok', n: 2 }, { app: 'facebook', n: 1 }],
+  loginSeen: 3, formSeen: 2, courseVisits: 4, progress: [{ pct: 25, n: 1 }, { pct: 50, n: 0 }, { pct: 75, n: 0 }],
+  sections: [{ name: 'Списъкът с уроци', n: 2 }, { name: 'Източниците', n: 0 }, { name: 'За вас и за децата', n: 0 }, { name: 'Курсът и цената', n: 1 }, { name: 'Въпросите', n: 0 }],
+  questions: [{ name: 'Подходящо ли е за деца?', n: 2 }, { name: 'Откъде са източниците?', n: 0 }, { name: 'Какво става, ако урок закъснее?', n: 0 }, { name: 'Мога ли да гледам от друг телефон?', n: 0 }, { name: 'Как се плаща и кога получавам достъп?', n: 0 }],
 };
 
 describe('контролен набор (FR-35, FR-29)', () => {
@@ -80,7 +87,7 @@ describe('контролен набор (FR-35, FR-29)', () => {
 
   it('всички курсове: границите, тестовите и върнатите', async () => { expect(await march()).toEqual(MARCH); });
   it('по курс: началната не влиза, а акаунтите остават общи', async () => {
-    expect(await march(1)).toMatchObject({ visits: 3, started: 2, completed: 1, priceSeen: 3, clicked: 1, registrations: 2, orders: 1, sales: 2, revenueCents: 3490, refunds: 1, refundedCents: 1990 });
+    expect(await march(1)).toMatchObject({ visits: 3, started: 2, completed: 1, priceSeen: 3, clicked: 1, registrations: 2, loginSeen: 3, formSeen: 1, courseVisits: 3, orders: 1, sales: 2, revenueCents: 3490, refunds: 1, refundedCents: 1990 });
     expect(await march(2)).toMatchObject({ visits: 1, started: 0, completed: 0, clicked: 1, registrations: 2, orders: 2, sales: 1, revenueCents: 2500, refunds: 0, refundedCents: 0, errors: [] });
   });
   it('върната продажба остава в своя месец, а връщането е в своя', async () => {
@@ -131,7 +138,7 @@ describe('страницата „Числа“', () => {
     const see = await open(), { status, html } = await see('?period=dati&ot=2027-03-01&do=2027-03-31'), t = text(html);
     expect(status).toBe(200);
     for (const part of ['59,90 € 3 продажби', '19,90 € 1 връщане', '40,00 €', 'От 1 март до 31 март', 'Пуснаха безплатния урок 2 2 от 6', 'Изгледаха го докрай 1 1 от 2', 'Видяха цената 3 Натиснаха „Искам курса“ 2 2 от 3',
-      'Създадоха акаунт 2 2 от 2', 'Подадоха заявка 3 Платиха 3 3 от 3', 'Без източник 2 1', 'TikTok 2', 'Facebook 1']) expect(t).toContain(part);
+      'Отвориха входа 3 Създадоха акаунт 2 2 от 3', 'Отвориха формата за поръчка 2 Подадоха заявка 3 Платиха 3 3 от 3', 'Изгледаха 25% 1 1 от 2', 'Отвориха страницата 4', 'Курсът и цената 1 1 от 4', 'Подходящо ли е за деца? 2', 'Без източник 2 1', 'TikTok 2', 'Facebook 1']) expect(t).toContain(part);
     expect(html).not.toMatch(/ style=|<style|<script/);
     expect(html).toContain('width="33.33%"'); // 2 от най-голямото 6
   });
@@ -139,7 +146,7 @@ describe('страницата „Числа“', () => {
     await control();
     const see = await open(), { html } = await see('?period=dati&ot=2027-03-01&do=2027-03-31&kurs=1'), t = text(html);
     expect(t).toContain('Отварянията на началната страница не влизат тук');
-    expect(t).toContain('Създадоха акаунт 2 общо Подадоха заявка 1 Платиха 2');
+    expect(t).toContain('Отвориха входа 3 общо Създадоха акаунт 2 общо Отвориха формата за поръчка 1 Подадоха заявка 1 1 от 1 Платиха 2');
     expect(html).toMatch(/<option value="1" selected/);
     expect(html).toContain('href="/admin/statistika?period=7&amp;kurs=1"');
   });
@@ -151,12 +158,12 @@ describe('страницата „Числа“', () => {
   });
   it('казва, когато акаунтите обхващат повече време от събитията', async () => {
     const see = await open();
-    await db.batch([1, 2, 3].map(() => ev('order_clicked', LATER)));
+    await db.batch([1, 2, 3].map(() => ev('login_seen', LATER, { course: null })));
     const young = (await see('?period=nachalo')).html;
-    expect(young).not.toContain('обхващат по-малко време'); expect(text(young)).toContain('Създадоха акаунт 1 1 от 3');
+    expect(young).not.toContain('обхващат повече време'); expect(text(young)).toContain('Създадоха акаунт 1 1 от 3');
     await person(at('2026-01-01T10:00:00Z')).run();
     const old = (await see('?period=nachalo')).html;
-    expect(old).toContain('обхващат по-малко време'); expect(text(old)).toContain('Създадоха акаунт 2 Подадоха');
+    expect(old).toContain('обхващат повече време'); expect(text(old)).toContain('Създадоха акаунт 2 Отвориха формата');
   });
   it('грешни дати и непознат курс: обяснение, а не грешка', async () => {
     const see = await open();

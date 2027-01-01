@@ -1,3 +1,4 @@
+import { QUESTIONS, SECTIONS } from './events';
 import { isoDay } from './lessons';
 
 const DAY_S = 86400;
@@ -59,7 +60,9 @@ export function readPeriod(q: { period?: string; ot?: string; do?: string }, now
 }
 
 /** Събитията, които влизат в дневните бройки. Източникът се пази само за първите две: другаде не се показва. */
-export const COUNTED = "'page_viewed','free_started','free_completed','price_seen','order_clicked'";
+export const COUNTED = "'page_viewed','free_started','free_completed','price_seen','order_clicked','free_progress','section_seen','faq_opened','login_seen','order_form_seen'";
+/** „free_progress:25“, „section_seen:cena“: подробността влиза в името, за да стига една таблица с бройки. */
+export const KEY = `CASE WHEN name = 'free_progress' THEN name || ':' || pct WHEN name IN ('section_seen','faq_opened') THEN name || ':' || code ELSE name END`;
 export const BY_SOURCE = "'page_viewed','free_started'";
 
 /** Оттук нататък дните още нямат готови бройки и се броят направо от събитията. */
@@ -75,6 +78,13 @@ export interface Stats {
   beyondEvents: boolean;
   sources: { source: string; visits: number; started: number }[];
   errors: { app: string; n: number }[];
+  loginSeen: number; formSeen: number;
+  /** Отваряния само на страницата на курс, без началната. */
+  courseVisits: number;
+  /** Колко отваряния са стигнали до 25, 50 и 75% от безплатния урок. */
+  progress: { pct: number; n: number }[];
+  sections: { name: string; n: number }[];
+  questions: { name: string; n: number }[];
 }
 
 /** Числата за период. courseId = null значи всички курсове. Регистрациите винаги са общи. */
@@ -82,12 +92,12 @@ export async function readStats(db: D1Database, { from, to }: Period, courseId: 
   const live = Math.min(to, Math.max(from, await countedUntil(db)));
   const [events, money, errors] = await db.batch([
     db.prepare(
-      `SELECT name, source, SUM(n) AS n FROM (
-         SELECT name, source, n FROM event_counts WHERE day >= ?1 AND day < ?2 AND (?4 IS NULL OR course_id = ?4)
+      `SELECT name, source, home, SUM(n) AS n FROM (
+         SELECT name, source, course_id = 0 AS home, n FROM event_counts WHERE day >= ?1 AND day < ?2 AND (?4 IS NULL OR course_id = ?4 OR name = 'login_seen')
          UNION ALL
-         SELECT name, COALESCE(source, ''), COUNT(*) FROM events
-          WHERE created_at >= ?2 AND created_at < ?3 AND name IN (${COUNTED}) AND (?4 IS NULL OR course_id = ?4) GROUP BY 1, 2)
-       GROUP BY name, source`).bind(from, live, to, courseId),
+         SELECT ${KEY}, COALESCE(source, ''), course_id IS NULL, COUNT(*) FROM events
+          WHERE created_at >= ?2 AND created_at < ?3 AND name IN (${COUNTED}) AND (?4 IS NULL OR course_id = ?4 OR name = 'login_seen') GROUP BY 1, 2, 3)
+       GROUP BY name, source, home`).bind(from, live, to, courseId),
     db.prepare(
       `WITH o AS (SELECT * FROM orders WHERE is_test = 0 AND (?3 IS NULL OR course_id = ?3))
        SELECT (SELECT COUNT(*) FROM customers WHERE created_at >= ?1 AND created_at < ?2) AS registrations,
@@ -101,7 +111,7 @@ export async function readStats(db: D1Database, { from, to }: Period, courseId: 
     db.prepare(
       `SELECT app, COUNT(*) AS n FROM events WHERE name = 'video_error' AND created_at >= ?1 AND created_at < ?2 AND (?3 IS NULL OR course_id = ?3)
         GROUP BY app ORDER BY n DESC, app`).bind(from, to, courseId),
-  ]) as unknown as [D1Result<{ name: string; source: string; n: number }>, D1Result<Omit<Stats, 'sources' | 'errors' | 'beyondEvents'> & { beyond: number }>, D1Result<{ app: string; n: number }>];
+  ]) as unknown as [D1Result<{ name: string; source: string; home: number; n: number }>, D1Result<Pick<Stats, 'registrations' | 'orders' | 'sales' | 'revenueCents' | 'refunds' | 'refundedCents'> & { beyond: number }>, D1Result<{ app: string; n: number }>];
 
   const total = (name: string) => events.results.reduce((s, r) => s + (r.name === name ? r.n : 0), 0);
   const sources = new Map<string, { source: string; visits: number; started: number }>();
@@ -115,6 +125,11 @@ export async function readStats(db: D1Database, { from, to }: Period, courseId: 
   return {
     ...rest, beyondEvents: beyond === 1, errors: errors.results,
     visits: total('page_viewed'), started: total('free_started'), completed: total('free_completed'), priceSeen: total('price_seen'), clicked: total('order_clicked'),
+    loginSeen: total('login_seen'), formSeen: total('order_form_seen'),
+    courseVisits: events.results.reduce((s, r) => s + (r.name === 'page_viewed' && !r.home ? r.n : 0), 0),
+    progress: [25, 50, 75].map((pct) => ({ pct, n: total(`free_progress:${pct}`) })),
+    sections: Object.entries(SECTIONS).map(([k, name]) => ({ name, n: total(`section_seen:${k}`) })),
+    questions: Object.entries(QUESTIONS).map(([k, name]) => ({ name, n: total(`faq_opened:${k}`) })).sort((a, b) => b.n - a.n),
     sources: [...sources.values()].sort((a, b) => b.visits - a.visits || b.started - a.started || (a.source < b.source ? -1 : 1)),
   };
 }

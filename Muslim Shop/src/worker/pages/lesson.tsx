@@ -42,7 +42,7 @@ export const LessonPage: FC<{
   const url = (path: string) => site.origin + path;
   return (
     <Layout site={site} title={l.subtitle ? `${name}: ${lowerFirst(l.subtitle)}` : name} description={l.description || undefined} here="kursove"
-      noindex={!counted} scripts={watch ? ['/count.js', '/player.js', '/copy.js'] : []}
+      noindex={!counted && !l.about} scripts={watch ? ['/count.js', '/player.js', '/copy.js'] : []}
       count={counted ? { viewId, courseId: course.id, source } : undefined}
       jsonLd={counted ? [
         { '@type': 'VideoObject', name: l.subtitle ? `${name}: ${lowerFirst(l.subtitle)}` : name, description: l.description || course.description,

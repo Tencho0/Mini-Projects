@@ -5,7 +5,7 @@ import { CONSENTS, NAME_MAX, payee, revolut, type OrderForm } from '../domain/or
 import { date, price } from '../lib/text';
 import { Check, Field, firstBad } from '../ui/form';
 import { Layout, OurChannel, type Site } from '../ui/layout';
-import { Cover, Icon, courseUrl } from '../ui/parts';
+import { CountNote, Cover, Icon, courseUrl } from '../ui/parts';
 import { Qr } from '../ui/qr';
 import { PAYMENT_ANSWERS } from './help';
 
@@ -39,10 +39,13 @@ const Summary: FC<{ course: Course; now: number }> = ({ course: c, now }) => {
 };
 
 const EMPTY: OrderForm = { payer: '', checked: [], errors: {} };
-export const OrderFormPage: FC<{ site: Site; course: Course; email: string; now: number; form?: OrderForm }> = ({ site, course: c, email, now, form = EMPTY }) => {
+export const OrderFormPage: FC<{ site: Site; course: Course; email: string; now: number; form?: OrderForm;
+  /** Само при първото отваряне: формата с грешки е същото отваряне. */
+  visit?: { viewId: string; source: string | null } }> = ({ site, course: c, email, now, form = EMPTY, visit }) => {
   const { errors } = form, focus = firstBad(errors, ['ime', ...CONSENTS.map((x) => x.field)]);
   return (
-    <Layout site={site} title="Заявка за курса" noindex scripts={['/once.js']}>
+    <Layout site={site} title="Заявка за курса" noindex scripts={visit ? ['/once.js', '/count.js'] : ['/once.js']}
+      count={visit && { ...visit, courseId: c.id, event: 'order_form_seen' }}>
       <div class="wrap pay"><div>
         <nav class="crumb" aria-label="Път"><a href={courseUrl(c)}>{c.subtitle || c.title}</a><span aria-hidden="true">›</span><span aria-current="page">Заявка</span></nav>
         <h1>Заявка за курса</h1><p>Влезли сте като <b class="any">{email}</b>. Достъпът ще е за този имейл.</p>
@@ -59,6 +62,7 @@ export const OrderFormPage: FC<{ site: Site; course: Course; email: string; now:
           <button class="btn">Поръчка със задължение за плащане</button>
         </form>
       </div><Summary course={c} now={now} /></div>
+      {visit && <CountNote />}
     </Layout>
   );
 };

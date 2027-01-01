@@ -1,6 +1,7 @@
 import type { App, Ctx, Tools } from '../app';
 import { publishedCourses } from '../db/courses';
 import { myOrder, standing } from '../db/orders';
+import { cleanSource } from '../domain/events';
 import { createOrder, payee, readOrder, readWithdrawal, recordWithdrawal } from '../domain/orders';
 import { isCode } from '../domain/order-code';
 import { AlreadyYours, NoOrder, OrderFormPage, OrderPage, SalesClosed } from '../pages/orders';
@@ -8,7 +9,10 @@ import { WithdrawalConfirm, WithdrawalDone, WithdrawalFailed, WithdrawalPage } f
 
 /** Заявка, състоянието ѝ и отказ от договора. */
 export function ordersRoutes(app: App, { render, site, now }: Tools) {
-  const toLogin = (c: Ctx) => c.redirect(`/vhod?next=${encodeURIComponent(c.req.path)}`, 303);
+  const toLogin = (c: Ctx) => {
+    const s = cleanSource(c.req.query('s'));
+    return c.redirect(`/vhod?next=${encodeURIComponent(c.req.path + (s ? `?s=${s}` : ''))}`, 303);
+  };
   const toOrder = (c: Ctx, code: string) => c.redirect(`/zayavka/${code}`, 303);
 
   /** Който може да поръча, получава курса. Всички останали получават готов отговор. */
@@ -28,7 +32,7 @@ export function ordersRoutes(app: App, { render, site, now }: Tools) {
 
   app.get('/kursove/:kurs/zayavka', async (c) => {
     const { stop, course, me } = await open(c, c.req.param('kurs'));
-    return stop ?? render(c, <OrderFormPage site={site(c)} course={course} email={me.email} now={now()} />);
+    return stop ?? render(c, <OrderFormPage site={site(c)} course={course} email={me.email} now={now()} visit={{ viewId: crypto.randomUUID(), source: cleanSource(c.req.query('s')) }} />);
   });
   app.post('/kursove/:kurs/zayavka', async (c) => {
     const { stop, course, me } = await open(c, c.req.param('kurs'));

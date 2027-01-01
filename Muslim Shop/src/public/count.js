@@ -1,5 +1,5 @@
 // Събитията за едно отваряне. Номерът е само в страницата: няма бисквитка, localStorage или отпечатък.
-const { view, course, source } = document.getElementById('main').dataset;
+const { view, course, source, event } = document.getElementById('main').dataset;
 let counting = Boolean(view) && source !== 'test';
 const sent = new Set(), pending = new Set();
 
@@ -8,7 +8,7 @@ const post = (path, body) => fetch(path, {
 }).catch(() => {});
 
 export function send(name, extra = {}) {
-  const key = name + (extra.pct ?? '');
+  const key = name + (extra.pct ?? extra.code ?? '');
   if (!counting || sent.has(key)) return;
   sent.add(key);
   const p = post('/api/events', { name, view_id: view, course_id: course ? Number(course) : null, source: source ?? null, ...extra });
@@ -45,12 +45,13 @@ if (view && source) {
 }
 
 // Уроците не са „посещение“: броят се само началната и страницата на курс.
-if (document.querySelector('.order, .hero, .plan')) send('page_viewed');
+if (event) send(event);
+else if (document.querySelector('.order, .hero, .plan')) send('page_viewed');
 
 for (const a of document.querySelectorAll('.order')) a.addEventListener('click', () => send('order_clicked'));
 
 // Цената е видяна, когато половината от нея е на екрана за една секунда.
-if (course) {
+if (course && !event) {
   const timers = new Map();
   const seen = new IntersectionObserver((list) => {
     for (const { target, isIntersecting } of list) {
@@ -59,4 +60,20 @@ if (course) {
     }
   }, { threshold: 0.5 });
   document.querySelectorAll('.price').forEach((p) => seen.observe(p));
+}
+
+// Раздел е видян, когато началото му е в горните 60% от екрана за една секунда. Бързо превъртане не се брои.
+const sections = document.querySelectorAll('[data-sec]');
+if (sections.length) {
+  const timers = new Map();
+  const reached = new IntersectionObserver((list) => {
+    for (const { target, isIntersecting } of list) {
+      clearTimeout(timers.get(target));
+      if (isIntersecting) timers.set(target, setTimeout(() => { send('section_seen', { code: target.dataset.sec }); reached.unobserve(target); }, 1000));
+    }
+  }, { rootMargin: '0px 0px -40% 0px' });
+  sections.forEach((s) => reached.observe(s));
+}
+for (const d of document.querySelectorAll('details[data-q]')) {
+  d.querySelector('summary').addEventListener('click', () => { if (!d.open) send('faq_opened', { code: d.dataset.q }); });
 }

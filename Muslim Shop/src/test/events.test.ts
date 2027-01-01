@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DAILY_CAP, cleanSource } from '../worker/domain/events';
+import { DAILY_CAP, DETAIL_CAP, cleanSource } from '../worker/domain/events';
 import { watchedSeconds } from '../public/watched.js';
 import { NOW, count, page, post, seed } from './helpers';
 
@@ -28,6 +28,30 @@ describe('броене (FR-33)', () => {
   ])('400: %s', async (_n, body) => {
     expect((await post('/api/events', body)).status).toBe(400);
     expect(await count('events')).toBe(0);
+  });
+
+  it('разделите и въпросите се броят по веднъж всеки, а входът е без курс', async () => {
+    const e = (name: string, code?: string) => post('/api/events', { name, view_id: V, course_id: 1, ...(code && { code }) });
+    for (const [n, k] of [['section_seen', 'uroci'], ['section_seen', 'cena'], ['section_seen', 'cena'], ['faq_opened', 'deca'], ['order_form_seen', undefined]] as const) expect((await e(n, k)).status).toBe(204);
+    expect((await post('/api/events', { name: 'login_seen', view_id: W })).status).toBe(204);
+    expect(await count('events')).toBe(5);
+    for (const bad of [await e('section_seen', 'drugo'), await e('section_seen'), await e('faq_opened', 'uroci'), await e('faq_opened', 'constructor'), await e('login_seen'), await e('order_form_seen', 'x')]) expect(bad.status).toBe(400);
+    expect(await count('events')).toBe(5);
+  });
+  it('грешката на видеото остава една за отваряне', async () => {
+    for (const code of ['stalled', 'media-4']) await post('/api/events', { ...started, name: 'video_error', code });
+    expect(await count('events')).toBe(1);
+  });
+  it('подробностите спират на половината таван, а посещенията продължават', async () => {
+    await env.DB.prepare('INSERT INTO event_days VALUES (?, ?)').bind(Math.floor(NOW / 86400), DETAIL_CAP).run();
+    expect((await post('/api/events', { name: 'section_seen', view_id: V, course_id: 1, code: 'cena' })).status).toBe(429);
+    expect((await post('/api/events', viewed)).status).toBe(204);
+  });
+  it('входът и формата за поръчка носят номер, а линковете от писмата не', async () => {
+    const main = async (p: string) => /<main id="main"([^>]*)>/.exec((await page(p)).html)![1]!;
+    const login = await main('/vhod?next=%2Fkursove%2Fa%2Fzayavka%3Fs%3Dtt-adem');
+    expect(login).toMatch(/data-view="[0-9a-f-]{36}"/); expect(login).toContain('data-source="tt-adem" data-event="login_seen"'); expect(login).not.toContain('data-course');
+    for (const p of ['/vhod?rezhim=parola', '/akaunt?mode=verifyEmail&oobCode=x']) expect(await main(p)).toBe('');
   });
 
   it('чужд сайт и друг тип се отказват', async () => {

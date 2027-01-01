@@ -130,7 +130,8 @@ for (const button of googleButtons) {
   button.addEventListener('click', () => { // без await преди прозореца, иначе браузърът го спира
     const remember = field('zap').checked;
     fail(f);
-    signInWithPopup(googleAuth!, new GoogleAuthProvider()).then((r) => enter(r.user, remember, googleAuth!)).catch((e: unknown) => {
+    const google = new GoogleAuthProvider().setCustomParameters({ prompt: 'select_account' }); // иначе Google сам избира вече влезлия акаунт
+    signInWithPopup(googleAuth!, google).then((r) => enter(r.user, remember, googleAuth!)).catch((e: unknown) => {
       const c = codeOf(e);
       if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
       const known = ['auth/network-request-failed', 'auth/admin-restricted-operation', 'auth/popup-blocked', 'auth/user-disabled'];

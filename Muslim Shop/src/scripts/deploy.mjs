@@ -10,7 +10,6 @@ if (!['staging', 'production'].includes(where) || (mode && !checkOnly)) stop('np
 const node = (...args) => spawnSync(process.execPath, args, { stdio: 'inherit' }).status === 0;
 
 const found = problems(readConfig(), where, {
-  legalText: readFileSync('worker/pages/legal.tsx', 'utf8') + readFileSync('worker/domain/orders.ts', 'utf8'), // и текстовете на отметките
   seedText: readdirSync('seed').filter((f) => f.endsWith('.json')).map((f) => readFileSync(`seed/${f}`, 'utf8')).join(),
 });
 if (found.length) stop(`${where} още не може да се качи:\n- ${found.join('\n- ')}`);

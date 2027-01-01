@@ -3,7 +3,7 @@ import raw from '../wrangler.jsonc?raw';
 import { problems } from '../scripts/preflight.mjs';
 
 const config = () => JSON.parse(raw.replace(/("(?:[^"\\]|\\.)*")|\/\/.*$/gm, (_, s) => s ?? ''));
-const texts = { legalText: 'Готов текст', seedText: '{}' };
+const texts = { seedText: '{}' };
 const ID = (n: number) => `${n}2345678-1234-1234-1234-123456789abc`;
 function ready() {
   const c = config();
@@ -34,12 +34,8 @@ it.each<[string, (c: Config) => void, RegExp]>([
   const c = ready(); breakIt(c);
   expect(problems(c, 'production', texts).join()).toMatch(reason);
 });
-it('примерен курс спира истинския сайт, а черновите спират регистрацията и продажбите', () => {
-  const draft = { legalText: 'Чернова от', seedText: '{}' }, open = ready();
-  open.env.production.vars.REGISTRATION_OPEN = '1';
-  expect(problems(ready(), 'production', { ...draft, seedText: 'Примерни източници' }).join()).toMatch(/примерно съдържание/);
-  expect(problems(ready(), 'production', draft)).toEqual([]);
-  expect(problems(ready(), 'production', { ...draft, sales: true }).join()).toMatch(/чернови/);
-  expect(problems(open, 'production', draft).join()).toMatch(/чернови/);
-  expect(problems(ready(), 'staging', draft)).toEqual([]);
+it('примерен курс спира само истинския сайт', () => {
+  const sample = { seedText: 'Примерни източници' };
+  expect(problems(ready(), 'production', sample).join()).toMatch(/примерно съдържание/);
+  expect(problems(ready(), 'staging', sample)).toEqual([]);
 });

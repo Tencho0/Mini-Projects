@@ -1,5 +1,5 @@
 /** Защо средата още не бива да се качва. Празен списък: може. Чиста функция, за да се пробва без облак. */
-export function problems(config, where, { legalText, seedText, sales = false }) {
+export function problems(config, where, { seedText }) {
   const env = config.env?.[where], other = config.env?.[where === 'production' ? 'staging' : 'production'];
   if (!env) return [`няма среда ${where}`];
   const v = env.vars ?? {}, db = env.d1_databases?.[0] ?? {}, bucket = env.r2_buckets?.[0] ?? {}, out = [];
@@ -16,8 +16,7 @@ export function problems(config, where, { legalText, seedText, sales = false }) 
   if (where === 'production') {
     need(!/@example\./.test(v.CONTACT_EMAIL ?? ''), 'имейлът за контакт е примерен');
     need(v.FIREBASE_PROJECT_ID !== other?.vars?.FIREBASE_PROJECT_ID, 'Firebase проектът е пробният');
-    // Решение на собственика от 1.01.2027: сайтът с безплатния урок може да излезе с означени чернови. Регистрацията и продажбите не.
-    need((!sales && v.REGISTRATION_OPEN === '0') || !legalText.includes('Чернова'), '„Условия“ и „Поверителност“ още са чернови');
+    // По решение на собственика от 1.01.2027 черновите на „Условия“ и „Поверителност“ не спират сайта, регистрацията и продажбите.
     need(!/примерн/i.test(seedText), 'курсът още е с примерно съдържание');
   }
   return out;

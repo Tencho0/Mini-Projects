@@ -49,6 +49,7 @@ export const Layout: FC<PropsWithChildren<Props>> = ({ site, title, description,
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {hidden && <meta name="robots" content="noindex" />}
+        {site.path === '/' && isPublic(env) && <meta name="google-site-verification" content="7pCXJGNW3aQL1bWiLm-tPd5L20hDyIknDNAbTRebKRA" />/* Search Console: без него губим достъпа. Не е тайна. */}
         <meta name="theme-color" content="#ffffff" />
         <title>{full}</title>
         {description && <meta name="description" content={description} />}

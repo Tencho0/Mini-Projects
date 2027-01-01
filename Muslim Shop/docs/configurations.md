@@ -212,6 +212,10 @@ Web API key не е тайна: той стои в страницата за в�
 | `ADMIN_GOOGLE_ID` | Тайна. Номерът на Google акаунта на администратора. **Празна.** Как се намира: `src/README.md` |
 | Сесии и вход | Същите правила като в раздел 4. Кодът е в `src/worker/lib/session.ts` и `src/worker/routes/account.tsx` |
 
+### Google Search Console
+
+Собственост `https://istorii.muslim-shop.workers.dev/` в профила на имейла за контакт, от 1.01.2027. Потвърдена е с meta код в началната страница (`worker/ui/layout.tsx`), който трябва да остане. Картата на сайта е `/sitemap.xml`.
+
 ## 8. Отворени настройки
 
 - [ ] Вход в две стъпки за Cloudflare и за Google акаунта на Firebase

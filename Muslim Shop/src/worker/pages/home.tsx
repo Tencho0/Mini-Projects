@@ -46,7 +46,7 @@ export const Home: FC<{ site: Site; courses: Course[]; now: number; viewId: stri
       </section>
       <section aria-label="Накратко">
         <ul class="wrap facts" role="list">
-          <li><Icon name="clock" /><p><b>Около 10 минути</b><span class="muted">Един урок се побира в почивката или преди сън.</span></p></li>
+          <li><Icon name="clock" /><p><b>Около 8 минути</b><span class="muted">Един урок се побира в почивката или преди сън.</span></p></li>
           <li><Icon name="book-open-text" /><p><b>С посочени източници</b><span class="muted">Под всеки урок пише откъде идва разказът.</span></p></li>
           <li><Icon name="device-mobile" /><p><b>На телефон и компютър</b><span class="muted">Гледате там, където ви е удобно.</span></p></li>
         </ul>

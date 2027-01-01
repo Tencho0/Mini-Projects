@@ -562,6 +562,11 @@ nav.m {
   object-fit: cover;
   border-radius: 12px;
 }
+.way .pic .d {
+  grid-column: 1 / -1;
+  max-width: 34em;
+  margin-top: 6px;
+}
 .way li:not(.out) .pic img {
   opacity: 0.72;
 }
@@ -2228,6 +2233,10 @@ progress.bar::-moz-progress-bar {
   display: inline-block;
   min-height: 44px;
   padding-block: 13px;
+}
+.srcnote {
+  margin-top: 18px;
+  color: var(--mute);
 }
 .les h1 + p {
   margin-top: 12px;

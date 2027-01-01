@@ -25,6 +25,9 @@ const MyNext: FC<{ course: MyCourse; position: number; now: number }> = ({ cours
   return <Next heading="Следващият урок" course={course} l={l} note={note} href={lessonUrl(course, l)} button={l.startS > 0 ? 'Продължи урока' : 'Гледай урока'} />;
 };
 
+/** Празен ред = нов абзац. */
+const Text: FC<{ of: string }> = ({ of }) => <>{of && of.split(/\n\s*\n/).map((p) => <p>{p}</p>)}</>;
+
 export const LessonPage: FC<{
   site: Site; course: Course; lesson: Lesson; watch: boolean; mine?: MyCourse; now: number; viewId: string; source: string | null;
 }> = ({ site, course, lesson: l, watch, mine, now, viewId, source }) => {
@@ -72,10 +75,11 @@ export const LessonPage: FC<{
           <div>
             <h1><Name title={l.title} />{watch && l.subtitle && `, ${lowerFirst(l.subtitle)}`}</h1>
             {l.published ? <>
-              {(l.transcript || l.description) && <><h2>Накратко</h2>
-                {(watch && l.transcript ? l.transcript : l.description).split(/\n\s*\n/).map((p) => <p>{p}</p>)}</>}
-              <h2>Източници</h2><Sources list={l.sources} />
-            </> : <p>Когато излезе, ще го намерите на същата страница.</p>}
+              <Text of={l.about || l.description} />
+              {watch && l.transcript && <><h2>Преразказ</h2><Text of={l.transcript} /></>}
+              <h2 id="iztochnici">Източници</h2><Sources list={l.sources} />
+              {l.sourcesNote && <div class="srcnote"><Text of={l.sourcesNote} /></div>}
+            </> : <><Text of={l.about || l.description} /><p>Когато излезе, ще го намерите на същата страница.</p></>}
             {previous && <p class="prev"><a class="lk tap" href={lessonUrl(course, previous)}>Предишен урок: {splitName(previous.title).name}</a></p>}
             {watch && (l.isFree || !mine) && <Share id="adr" />}
           </div>

@@ -18,6 +18,13 @@ it('истинският файл се зарежда и страниците с
   expect(course!.html).toContain('Десет урока от Адем до Юсуф');
   expect(course!.html).toContain('Ибрахим <i class="hon">(мир на него)</i>: огънят');
   expect(course!.html).not.toContain('Идрис');
+  expect(course!.html).toContain('а синът на Нух е извън кораба'); // краткото описание в списъка
+  expect(free!.html).toContain('Урокът тръгва от шепата пръст');
+  expect(free!.html).toContain('<h2>Преразказ</h2>');
+  expect(free!.html).toContain('Гласът е синтетичен.');
+  const nuh = await page('/kursove/ot-adem-do-yusuf/nuh');
+  expect(nuh.html).toContain('За родители: в урока загива синът на Нух.');
+  expect(nuh.html).not.toContain('Преразказ'); // само за гледащите
   const due = (await lessons()).slice(1).map((l) => new Date(Number(l.due_at) * 1000).toISOString().slice(5, 10));
   expect(due).toEqual(['01-06', '01-11', '01-16', '01-21', '01-26', '01-31', '02-05', '02-10', '02-15']);
 });

@@ -40,11 +40,12 @@ export function seedStatements(c) {
     if (seen.has(l.slug)) throw new Error(`Повторен урок: ${l.slug}`);
     seen.add(l.slug);
     out.push(
-      `INSERT INTO lessons (course_id, slug, position, title, subtitle, description, transcript, sources_json, is_free, status, due_at, published_at, duration_s, video_key)
-       VALUES (${course}, ${slug(l.slug)}, ${i + 1}, ${text(l.title)}, ${text(l.subtitle)}, ${text(l.description)}, ${text(l.transcript)}, ${text(JSON.stringify(l.sources ?? []))},
+      `INSERT INTO lessons (course_id, slug, position, title, subtitle, description, about, transcript, sources_json, sources_note, is_free, status, due_at, published_at, duration_s, video_key)
+       VALUES (${course}, ${slug(l.slug)}, ${i + 1}, ${text(l.title)}, ${text(l.subtitle)}, ${text(l.description)}, ${text(l.about)}, ${text(l.transcript)}, ${text(JSON.stringify(l.sources ?? []))}, ${text(l.sources_note)},
          ${bit(l.free)}, ${text(l.status)}, ${day(l.due)}, ${day(l.published)}, ${l.duration_s == null ? 'NULL' : int(l.duration_s, 'duration_s')}, ${orNull(l.video_key)})
        ON CONFLICT (course_id, slug) DO UPDATE SET position = excluded.position, title = excluded.title, subtitle = excluded.subtitle,
-         description = excluded.description, transcript = excluded.transcript, sources_json = excluded.sources_json, is_free = excluded.is_free,
+         description = excluded.description, about = excluded.about, transcript = excluded.transcript,
+         sources_json = excluded.sources_json, sources_note = excluded.sources_note, is_free = excluded.is_free,
          duration_s = excluded.duration_s, video_key = excluded.video_key`,
     );
   });

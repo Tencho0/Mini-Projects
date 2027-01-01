@@ -17,6 +17,7 @@ if (open && at.name === 'production') {
   const found = problems(readConfig(), 'production', {
     legalText: read('worker/pages/legal.tsx') + read('worker/domain/orders.ts'),
     seedText: readdirSync('seed').filter((f) => f.endsWith('.json')).map((f) => read(`seed/${f}`)).join(),
+    sales: true,
   });
   const secrets = wrangler(['secret', 'list', '--env', 'production', '--format', 'json'], true).stdout;
   found.push(...SECRETS.filter((s) => !secrets.includes(`"${s}"`)).map((s) => `липсва тайна ${s}`));

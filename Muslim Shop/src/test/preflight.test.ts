@@ -17,9 +17,9 @@ it('попълнената конфигурация минава и за две�
   expect(problems(ready(), 'staging', texts)).toEqual([]);
   expect(problems(ready(), 'production', texts)).toEqual([]);
 });
-it('днешната конфигурация може само за пробната среда, не за истинската', () => {
+it('днешната конфигурация може и за двете среди', () => {
   expect(problems(config(), 'staging', texts)).toEqual([]);
-  expect(problems(config(), 'production', texts)).not.toEqual([]);
+  expect(problems(config(), 'production', texts)).toEqual([]);
 });
 it.each<[string, (c: Config) => void, RegExp]>([
   ['чужд акаунт', (c) => { c.account_id = '0'.repeat(32); }, /акаунтът/],
@@ -34,8 +34,12 @@ it.each<[string, (c: Config) => void, RegExp]>([
   const c = ready(); breakIt(c);
   expect(problems(c, 'production', texts).join()).toMatch(reason);
 });
-it('чернови и примерен курс спират само истинския сайт', () => {
-  const draft = { legalText: 'Чернова от', seedText: 'Примерни източници' };
-  expect(problems(ready(), 'production', draft)).toHaveLength(2);
+it('примерен курс спира истинския сайт, а черновите спират регистрацията и продажбите', () => {
+  const draft = { legalText: 'Чернова от', seedText: '{}' }, open = ready();
+  open.env.production.vars.REGISTRATION_OPEN = '1';
+  expect(problems(ready(), 'production', { ...draft, seedText: 'Примерни източници' }).join()).toMatch(/примерно съдържание/);
+  expect(problems(ready(), 'production', draft)).toEqual([]);
+  expect(problems(ready(), 'production', { ...draft, sales: true }).join()).toMatch(/чернови/);
+  expect(problems(open, 'production', draft).join()).toMatch(/чернови/);
   expect(problems(ready(), 'staging', draft)).toEqual([]);
 });

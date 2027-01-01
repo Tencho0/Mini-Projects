@@ -23,7 +23,7 @@ export const About: FC<{ site: Site; course: Course | undefined }> = ({ site, co
           <ol class="steps" role="list">
             <li><span><b>Тръгваме от източниците</b>Първо проверяваме откъде идва историята</span></li>
             <li><span><b>Намираме простите думи</b>За да я разбере и човек, който я чува за пръв път</span></li>
-            <li><span><b>Оживяваме я с анимация</b>Гледате и слушате едновременно, около 10 минути</span></li>
+            <li><span><b>Оживяваме я с анимация</b>Гледате и слушате едновременно, около 8 минути</span></li>
             <li><span><b>Показваме източниците</b>Стоят под урока, за да проверите сами</span></li>
           </ol></div>
       </div>
@@ -48,7 +48,7 @@ export const About: FC<{ site: Site; course: Course | undefined }> = ({ site, co
     <section class="wrap end">
       <div class="panel">
         <div><h2>Започнете с една история</h2>
-          <p class="muted">Първият урок е безплатен, без регистрация и трае около 10 минути.<br />За въпроси: <a class="lk" href={`mailto:${site.env.CONTACT_EMAIL}`}>{site.env.CONTACT_EMAIL}</a></p></div>
+          <p class="muted">Първият урок е безплатен, без регистрация и трае около 8 минути.<br />За въпроси: <a class="lk" href={`mailto:${site.env.CONTACT_EMAIL}`}>{site.env.CONTACT_EMAIL}</a></p></div>
         <FreeButton course={course} />
       </div>
     </section>

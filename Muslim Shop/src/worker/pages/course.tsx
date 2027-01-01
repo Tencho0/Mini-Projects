@@ -21,6 +21,7 @@ const Item: FC<{ course: Course; l: Lesson; now: number; owned: boolean }> = ({ 
     <span><b><Name title={l.title} /></b>{l.subtitle && <><span>{l.subtitle}</span><br /></>}
       <span class="s">{watch ? <><u>Гледай сега</u>{l.isFree && ', безплатен'}</> : l.published ? 'Готов, част от курса' : dueText(l, now)}</span></span>
     <img src={image(course, `${l.slug}-s`)} alt="" width="132" height="84" loading="lazy" />
+    {l.description && <span class="d">{l.description}</span>}
   </>;
   return <li class={l.published ? 'out' : ''}>{watch ? <a class="pic" href={lessonUrl(course, l)}>{body}</a> : <div class="pic r">{body}</div>}</li>;
 };
@@ -67,15 +68,16 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
           <div class="wrap two">
             <img src="/img/quran-stand.webp" alt="Отворен Коран на дървена поставка" loading="lazy" width="1100" height="678" />
             <div><h2>Можете да проверите всичко сами</h2>
-              <p class="muted">Това са източниците на безплатния урок. Такъв списък има под всеки.</p>
-              <Sources list={free.sources} /></div>
+              <p class="muted">Това са част от източниците на безплатния урок. Такъв списък има под всеки.</p>
+              <Sources list={free.sources.slice(0, 5)} />
+              {free.sources.length > 5 && <p class="all"><a class="lk tap" href={`${lessonUrl(c, free)}#iztochnici`}>Виж всички {free.sources.length} източника</a></p>}</div>
           </div>
         </section>
       )}
       <section>
         <div class="wrap two">
           <div><h2>За вас и за децата ви</h2>
-            <p class="muted">Всеки урок е около 10 минути и може да се гледа заедно. {c.bookletReady ? 'Книжката за принтиране помага да си поговорите после.' : 'Подготвяме и книжка за принтиране, за да си поговорите после.'}</p></div>
+            <p class="muted">Всеки урок е около 8 минути и може да се гледа заедно. {c.bookletReady ? 'Книжката за принтиране помага да си поговорите после.' : 'Подготвяме и книжка за принтиране, за да си поговорите после.'}</p></div>
           <img src="/img/family.webp" alt="Баща и дъщеря четат заедно" loading="lazy" width="1100" height="767" />
         </div>
       </section>
@@ -85,7 +87,7 @@ export const CoursePage: FC<{ site: Site; course: Course; now: number; viewId: s
           <div class="buy">
             <h2>Курсът и книжката</h2>
             <ul class="incl" role="list">
-              <li><b>{total} анимирани {total === 1 ? 'урок' : 'урока'}</b><span>Около 10 минути всеки. На телефон, таблет или компютър</span></li>
+              <li><b>{total} анимирани {total === 1 ? 'урок' : 'урока'}</b><span>Около 8 минути всеки. На телефон, таблет или компютър</span></li>
               <li><b>PDF книжка</b><span>{!c.bookletReady && 'Още се подготвя. '}Историите и източниците за четене заедно с децата</span></li>
               <li><b>Без абонамент</b><span>Плащате веднъж, {how}</span></li>
             </ul>

@@ -36,8 +36,8 @@
   "triggers": { "crons": ["0 2 * * *"] },
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
 
-  // Всичко по-горе е за компютъра на разработчика. Пробната среда е създадена на 31.12.2026. Истинската още не е: номерът ѝ е празен
-  // и npm run deploy отказва. PAYEE_NAME, IBAN, ADMIN_GOOGLE_ID и TEST_EMAILS са тайни и нарочно ги няма тук.
+  // Всичко по-горе е за компютъра на разработчика. Пробната среда е създадена на 31.12.2026. Истинската е от 1.01.2027.
+  // PAYEE_NAME, IBAN, ADMIN_GOOGLE_ID и TEST_EMAILS са тайни и нарочно ги няма тук.
   "env": {
     "staging": {
       "name": "istorii-proba",
@@ -57,7 +57,7 @@
     "production": {
       "name": "istorii",
       "d1_databases": [
-        { "binding": "DB", "database_name": "shop", "database_id": "", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "shop", "database_id": "c13171f7-ccf0-42a6-ac7f-a1dfdcf948e4", "migrations_dir": "migrations" }
       ],
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "shop-media", "jurisdiction": "eu" }
@@ -65,7 +65,7 @@
       "vars": {
         "STAGE": "production", "CONTACT_EMAIL": "muslim.shop.stories@gmail.com",
         "TIKTOK_URL": "", "FACEBOOK_URL": "", "YOUTUBE_URL": "",
-        "FIREBASE_PROJECT_ID": "", "FIREBASE_API_KEY": "",
+        "FIREBASE_PROJECT_ID": "muslim-shop-stories", "FIREBASE_API_KEY": "AIzaSyAeRjEFgl8A3-iGxNh5_vt8nvArmjKTsZ4",
         "REGISTRATION_OPEN": "0"
       }
     }

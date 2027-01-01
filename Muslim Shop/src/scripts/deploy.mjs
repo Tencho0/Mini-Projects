@@ -27,7 +27,8 @@ const secrets = wrangler(['secret', 'list', '--env', where, '--format', 'json'],
 const missing = SECRETS.filter((s) => !secrets.stdout.includes(`"${s}"`));
 if (missing.length) console.warn(`ВНИМАНИЕ: липсват тайни ${missing.join(', ')}. Слагат се с: npx wrangler secret put <име> --env ${where}`);
 if (where === 'production') {
-  if (missing.length) stop('истинският сайт не се качва без тях');
+  // Номерът на администратора се научава чак след първия му вход в качения сайт, затова тайните са задължителни от отварянето нататък.
+  if (missing.length && at.config.vars.REGISTRATION_OPEN !== '0') stop('регистрацията не се отваря без тях');
   await confirm('Качване на ИСТИНСКИЯ сайт.');
 }
 const hasTables = query(at.flags, "SELECT COUNT(*) AS n FROM sqlite_master WHERE name = 'customers'")[0].n > 0;
